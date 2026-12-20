@@ -1,0 +1,26 @@
+set(args --plain --width 80 --chunk 32 --cps 0 --library "${SHARED}/demo-library.json")
+set(hero "${SHARED}/streams/hero.oui")
+if(SOURCE STREQUAL "stdin")
+  execute_process(COMMAND "${TERMINAL}" ${args} -
+    INPUT_FILE "${hero}" OUTPUT_VARIABLE frames ENCODING UTF-8 COMMAND_ERROR_IS_FATAL ANY)
+else()
+  execute_process(COMMAND "${TERMINAL}" ${args} --stream "${hero}"
+    OUTPUT_VARIABLE frames ENCODING UTF-8 COMMAND_ERROR_IS_FATAL ANY)
+endif()
+
+set(separator "--- frame ---\n")
+string(FIND "${frames}" "${separator}" last_frame REVERSE)
+if(last_frame EQUAL -1)
+  message(FATAL_ERROR "Expected the hero to produce more than one frame")
+endif()
+string(LENGTH "${separator}" separator_size)
+math(EXPR last_frame "${last_frame} + ${separator_size}")
+string(SUBSTRING "${frames}" ${last_frame} -1 actual)
+file(READ "${GOLDEN}" expected)
+string(REPLACE "\r\n" "\n" expected "${expected}")
+# The frame is stable even when a core change shifts intermediate revisions.
+string(REGEX REPLACE "rev [0-9]+" "rev N" actual "${actual}")
+string(REGEX REPLACE "rev [0-9]+" "rev N" expected "${expected}")
+if(NOT actual STREQUAL expected)
+  message(FATAL_ERROR "Final hero frame differs from ${GOLDEN}\n${actual}")
+endif()
