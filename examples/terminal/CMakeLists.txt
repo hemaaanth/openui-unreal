@@ -1,4 +1,4 @@
-add_executable(openui-term main.cpp renderer.cpp)
+add_executable(openui-term main.cpp renderer.cpp keyboard.cpp)
 target_link_libraries(openui-term PRIVATE openui::core)
 target_compile_features(openui-term PRIVATE cxx_std_20)
 if(MSVC)

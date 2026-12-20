@@ -54,13 +54,14 @@ jobs:
       - run: npm ci --prefix examples/shared
       - run: npm test --prefix examples/shared
       - name: Differential oracle
-        if: ${{ hashFiles('tools/oracle/run.sh') != '' }}
-        run: bash tools/oracle/run.sh
+        run: |
+          rm -f tools/oracle/report.json
+          bash tools/oracle/run.sh
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && hashFiles('tools/oracle/run.sh') != '' }}
+        if: ${{ always() }}
         with:
           name: oracle-report
-          path: '**/report.json'
+          path: tools/oracle/report.json
           if-no-files-found: error
 
   core-no-exceptions:

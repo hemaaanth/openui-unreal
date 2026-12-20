@@ -1,4 +1,5 @@
 #include "renderer.hpp"
+#include "keyboard.hpp"
 
 #include <openui/openui.hpp>
 
@@ -29,6 +30,7 @@ struct Options {
     std::string stream;
     bool stdin_stream = false;
     bool plain = false;
+    bool interactive = false;
     int cps = 180;
     int chunk = 32;
     int width = 0;
@@ -36,9 +38,10 @@ struct Options {
 
 void usage(std::ostream& out) {
     out << "Usage: openui-term --library FILE (--stream FILE | -)"
-           " [--cps N] [--chunk N] [--width N] [--plain]\n"
+           " [--cps N] [--chunk N] [--width N] [--plain] [--interactive]\n"
            "Replay files at 180 characters/s by default. Use --cps 0 for fast replay.\n"
-           "Read standard input as it arrives. Redirected output uses plain frames.\n";
+           "Read standard input as it arrives. Redirected output uses plain frames.\n"
+           "Use --interactive after a file replay to type in Inputs or press Buttons.\n";
 }
 
 int option_number(std::string_view name, std::string_view value, int min, int max) {
@@ -55,6 +58,8 @@ Options parse_options(int argc, char** argv) {
         std::string_view arg = argv[i];
         if (arg == "--plain") {
             options.plain = true;
+        } else if (arg == "--interactive") {
+            options.interactive = true;
         } else if (arg == "-") {
             options.stdin_stream = true;
         } else if (arg == "--library" || arg == "--stream" || arg == "--cps" ||
@@ -73,6 +78,8 @@ Options parse_options(int argc, char** argv) {
     const bool file_stream = !options.stream.empty();
     if (options.library.empty() || file_stream == options.stdin_stream)
         throw std::runtime_error("provide a library and exactly one stream source");
+    if (options.interactive && (!file_stream || options.plain))
+        throw std::runtime_error("--interactive requires a file replay and terminal output");
     return options;
 }
 
@@ -111,6 +118,8 @@ public:
 #endif
     }
 
+    bool is_interactive() const { return active; }
+
     int width(int requested) {
         if (active) {
 #ifdef _WIN32
@@ -131,13 +140,13 @@ public:
         return std::clamp(active ? std::min(requested, columns) : requested, 4, 240);
     }
 
-    void show(Renderer::Lines frame, bool ended) {
+    void show(Renderer::Lines frame, bool finish) {
         for (auto& line : frame) line.erase(line.find_last_not_of(' ') + 1);
-        if (!active || ended) {
+        if (!active || finish) {
             const bool was_active = active;
             restore();
             // A VT console uses CRLF. Plain redirected files use LF on every OS.
-            auto newline = was_active ? "\r\n" : "\n";
+            auto newline = "\n";
 #ifdef _WIN32
             if (original_cp) newline = "\r\n";
 #endif
@@ -182,6 +191,62 @@ std::size_t read_stdin(std::string& buffer) {
     }
 }
 
+void interact(openui::Session& session, Renderer& renderer, Screen& screen,
+              int width, std::size_t bytes) {
+    Keyboard keyboard;
+    using Key = Keyboard::Key;
+    std::string focus;
+    std::string event;
+    while (true) {
+        std::string patches(session.patches());
+        renderer.update(patches, session.snapshot());
+        auto controls = renderer.controls();
+        if (controls.empty()) return;
+
+        auto current = std::find_if(controls.begin(), controls.end(), [&](const auto& item) {
+            return item.key == focus;
+        });
+        if (current == controls.end()) current = controls.begin();
+        focus = current->key;
+        std::string footer = "Tab / arrows move  ·  Enter presses  ·  Esc exits";
+        footer += "\nFocus: " + current->label;
+        if (current->input) footer += "  " + (current->password ? "[hidden]" : current->value);
+        if (!event.empty()) footer += "\nAction: " + event;
+        screen.show(renderer.frame(screen.width(width), bytes, session.revision(), true, footer), false);
+        auto press = keyboard.read();
+        if (press.key == Key::Quit) return;
+        if (press.key == Key::Next || press.key == Key::Previous) {
+            if (press.key == Key::Next) {
+                ++current;
+                if (current == controls.end()) current = controls.begin();
+            } else {
+                if (current == controls.begin()) current = controls.end();
+                --current;
+            }
+            focus = current->key;
+        } else if (press.key == Key::Enter && !current->input) {
+            session.click(focus.c_str());
+            event.clear();
+            auto events = openui::parse_json(session.drain_events());
+            for (const auto& item : events.items) {
+                if (!event.empty()) event += ", ";
+                const auto& message = item["humanFriendlyMessage"];
+                event += message.str.empty() ? item["type"].str : message.str;
+            }
+        } else if (current->input && (press.key == Key::Text || press.key == Key::Backspace)) {
+            auto text = current->value;
+            if (press.key == Key::Text) text += press.text;
+            if (press.key == Key::Backspace && !text.empty()) {
+                auto index = text.size() - 1;
+                while (index && (static_cast<unsigned char>(text[index]) & 0xC0) == 0x80) --index;
+                text.erase(index);
+            }
+            session.type(focus.c_str(), text);
+            renderer.edit(focus, std::move(text));
+        }
+    }
+}
+
 void run(const Options& options) {
     std::ifstream library_file(options.library, std::ios::binary);
     if (!library_file) throw std::runtime_error("could not open " + options.library);
@@ -196,6 +261,8 @@ void run(const Options& options) {
     }
 
     Screen screen(options.plain);
+    if (options.interactive && !screen.is_interactive())
+        throw std::runtime_error("--interactive requires a terminal with VT support");
     Renderer renderer;
     std::size_t bytes = 0;
     std::size_t characters = 0;
@@ -231,6 +298,7 @@ void run(const Options& options) {
         update(false);
     }
     session.end();
+    if (options.interactive) interact(session, renderer, screen, options.width, bytes);
     update(true);
 }
 } // namespace

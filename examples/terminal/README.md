@@ -31,6 +31,11 @@ Redirected output is plain by default. Use `--plain` to get plain frames in
 a terminal too. A line containing `--- frame ---` marks each new frame.
 Use `--width N` to set the line width. Redirected output defaults to 80 columns.
 
+Add `--interactive` to a file replay to use the keyboard once it ends. Tab
+and the arrow keys move focus. Type or use Backspace in an Input. Press Enter
+on a Button to run its core action. Assistant messages are displayed locally.
+Press Esc to exit.
+
 ## Recording
 
 The [asciinema recording](media/hero.cast) shows the hero at its default replay

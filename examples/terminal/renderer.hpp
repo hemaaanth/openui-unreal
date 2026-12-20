@@ -3,6 +3,7 @@
 #include <openui/json.hpp>
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -12,13 +13,25 @@ class Renderer {
 public:
     using Lines = std::vector<std::string>;
 
+    struct Control {
+        std::string key;
+        std::string label;
+        std::string value;
+        bool input;
+        bool password;
+    };
+
     void update(std::string_view patches, std::string_view snapshot);
-    Lines frame(int width, std::size_t bytes, std::uint64_t revision, bool ended) const;
+    Lines frame(int width, std::size_t bytes, std::uint64_t revision, bool ended,
+                std::string_view footer = {}) const;
+    std::vector<Control> controls() const;
+    void edit(const std::string& key, std::string value);
 
 private:
     struct Node {
         std::string type;
         openui::Json props;
+        std::optional<std::string> edited;
     };
 
     std::unordered_map<std::string, Node> nodes;

@@ -5,6 +5,7 @@
 #include <iterator>
 #include <stdexcept>
 #include <utility>
+#include <unordered_set>
 
 namespace {
 using openui::Json;
@@ -133,8 +134,8 @@ void Renderer::update(std::string_view patches, std::string_view snapshot) {
             nodes.erase(key);
         } else if (op.is("upsert")) {
             const auto& type = patch["type"].str;
-            auto [entry, created] = nodes.try_emplace(key, Node{type, {}});
-            if (!created && entry->second.type != type) entry->second = Node{type, {}};
+            auto [entry, created] = nodes.try_emplace(key, Node{type, {}, {}});
+            if (!created && entry->second.type != type) entry->second = Node{type, {}, {}};
             entry->second.props = patch["props"];
         } else if (op.is("root")) {
             root = key;
@@ -156,7 +157,7 @@ const Json& Renderer::resolve(const Json& value) const {
 }
 
 Renderer::Lines Renderer::frame(int width, std::size_t bytes, std::uint64_t revision,
-                                bool ended) const {
+                                bool ended, std::string_view footer) const {
     auto entry = nodes.find(root);
     auto lines = entry == nodes.end() ? Lines{"Waiting for a renderable tree…"}
                                       : draw(entry->second, width, 0);
@@ -165,7 +166,42 @@ Renderer::Lines Renderer::frame(int width, std::size_t bytes, std::uint64_t revi
                          "  ·  " + (incomplete ? "incomplete" : ended ? "complete" : "streaming") +
                          "  ·  " + std::to_string(errors) + (errors == 1 ? " error" : " errors");
     lines.push_back(width_of(status) <= width ? status : pad(status, width));
+    if (!footer.empty()) append(lines, wrap(clean(footer, true), width));
     return lines;
+}
+
+std::vector<Renderer::Control> Renderer::controls() const {
+    std::vector<Control> result;
+    std::unordered_set<std::string> visited;
+    auto walk = [&](auto&& walk_node, const std::string& key) -> void {
+        auto node = nodes.find(key);
+        if (node == nodes.end() || !visited.insert(key).second) return;
+        const auto& [type, props, edited] = node->second;
+        if (type == "Button") result.push_back({key, props["label"].text(), "", false, false});
+        if (type == "Input") {
+            result.push_back({key, props["name"].text(),
+                              edited ? *edited : resolve(props["value"]).text(),
+                              true, props["type"].is("password")});
+        }
+        auto walk_value = [&](auto&& self, const Json& value) -> void {
+            if (value.has("$node")) walk_node(walk_node, value["$node"].str);
+            else for (const auto& child : value.items) self(self, child);
+        };
+        if (type == "Form") {
+            walk_value(walk_value, props["fields"]);
+            walk_value(walk_value, props["buttons"]);
+        } else {
+            walk_value(walk_value, props);
+        }
+    };
+    walk(walk, root);
+    return result;
+}
+
+void Renderer::edit(const std::string& key, std::string value) {
+    auto node = nodes.find(key);
+    if (node != nodes.end() && !node->second.props["value"].has("$binding"))
+        node->second.edited = std::move(value);
 }
 
 Renderer::Lines Renderer::draw_ref(const Json& ref, int width, int depth) const {
@@ -256,7 +292,7 @@ Renderer::Lines Renderer::draw(const Node& node, int width, int depth) const {
         return field;
     }
     if (type == "Input" || type == "Select") {
-        auto value = display("value");
+        auto value = node.edited ? clean(*node.edited) : display("value");
         if (type == "Input" && p["type"].is("password")) value = repeat("•", width_of(value));
         if (type == "Select" && !value.empty()) {
             for (const auto& option : p["items"].items) {
