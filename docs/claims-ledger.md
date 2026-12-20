@@ -14,7 +14,7 @@ Each row is one claim made in the README or the submission. "Checked by" says wh
 | 6 | The oracle fails on wrong output | Coordinator replaced one component name in the C++ dump; result was 5,528 mismatches | Coordinator | Verified |
 | 7 | The oracle uses the published `@openuidev/lang-core@1.3.0` | `tools/oracle/package-lock.json` pins the npm registry tarball with its integrity hash | Coordinator | Verified |
 | 8 | Core has no Unreal dependency. It builds and passes the 71 fixtures without exceptions or RTTI. CI treats core warnings as errors | CI job "Core tests without exceptions or RTTI"; `-Werror` and `/WX` in the `ci` preset; no Unreal include in `core/` | CI, independent reviewer (local GCC 12.2 and Clang 14 with `-Werror -fno-exceptions -fno-rtti`) | Verified |
-| 9 | Terminal example builds and runs in about a minute on Linux, macOS, Windows | CI run 50687680780 on `main` `62985ff`: 16.30 s, 22.89 s, 40.22 s, 31.55 s | CI | Verified |
+| 9 | Terminal example builds and runs in about a minute on Linux, macOS, Windows | CI run 50693272915 on `main` `5359c0d`: Ubuntu 27.28 s, macOS 18.04 s, Windows latest 39.49 s, Windows 2022 31.75 s. Earlier runs ranged from 16 s to 40 s | CI | Verified |
 | 10 | Compilers: GCC 15.2, Clang 21.1, AppleClang 21, MSVC 19.44 (VS 2022), MSVC 19.52 | CI run 50687365416 compiler identification lines | CI | Verified |
 
 ## Known limits of the core claims

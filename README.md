@@ -13,7 +13,7 @@ Both renderers read the same streamed OpenUI Lang text and use the same core.
 | --- | --- | --- |
 | C++20 core | 71 of 71 spec fixtures pass (59 Level 1, 12 Level 2) | [docs/conformance.md](docs/conformance.md), CI |
 | Differential oracle | 32,490 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
-| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50687680780) |
+| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50693272915) |
 | Unreal 5.9 plugin and 3D room | Source in `unreal/`. **Not yet compiled against UE 5.9.** Build, test and capture results are pending; see [docs/unreal.md](docs/unreal.md) | [docs/claims-ledger.md](docs/claims-ledger.md) |
 
 Every number in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
@@ -28,7 +28,7 @@ cmake --preset release && cmake --build --preset release && ./build/release/exam
 
 With Visual Studio the executable is `build/release/examples/terminal/Release/openui-term.exe`.
 
-Measured configure, build and replay time on GitHub-hosted runners, `main` at `62985ff`: Ubuntu 16.30 s, macOS 22.89 s, Windows latest 40.22 s, Windows 2022 31.55 s. Runner times vary between runs.
+Measured configure, build and replay time on GitHub-hosted runners, `main` at `5359c0d`: Ubuntu 27.28 s, macOS 18.04 s, Windows latest 39.49 s, Windows 2022 31.75 s. Runner times vary between runs.
 
 To render live text, pipe it in:
 
