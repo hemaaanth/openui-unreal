@@ -9,7 +9,8 @@ mkdir -p "$output"
 user=${UE_USER:-uebuilder}
 if (( EUID == 0 )); then
     id "$user" >/dev/null 2>&1 || useradd -m -s /bin/bash "$user"
-    chown -R "$user" "$output" unreal/OpenUIRoom unreal/Plugins/OpenUI
+    chown "$user" "$output"
+    chown -R "$user" unreal/OpenUIRoom unreal/Plugins/OpenUI
 else
     user=$(id -un)
 fi
@@ -48,5 +49,8 @@ use_gpu() {
     export VK_DRIVER_FILES=${selection[1]} VK_ICD_FILENAMES=${selection[1]}
     export LD_LIBRARY_PATH="${selection[2]:+${selection[2]}:}${LD_LIBRARY_PATH:-}"
     unset DISPLAY WAYLAND_DISPLAY
-    echo "OPENUI_GPU_PATH $gpu"
+}
+
+show_errors() {
+    grep -im40 -E 'error:|fatal error|assertion failed|ensure condition failed|test completed.*fail|signal [0-9]|aborted' "$1" || tail -40 "$1"
 }

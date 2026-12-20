@@ -21,27 +21,32 @@ for mode in "${modes[@]}"; do
     if [[ $mode == flat ]]; then extra+=(-OpenUIFlat); fi
     progress "$mode" "$log" run_ue timeout -k 60s "${OPENUI_CAPTURE_TIMEOUT:-3h}" \
         "$editor" "$project" "${args[@]}" "${extra[@]}" "-ResX=$width" "-ResY=$height" \
-        "-OpenUIFrames=$frames" -OpenUIFrameCount=960 || { tail -60 "$log"; exit 1; }
+        "-OpenUIFrames=$frames" -OpenUIFrameCount=960 || { show_errors "$log"; exit 1; }
     grep -E 'OPENUI_(SCRIPT|ACTION|ROOM)' "$log" || :
     python3 - "$frames" "$width" "$height" <<'PY'
 import pathlib, struct, sys
 root = pathlib.Path(sys.argv[1])
 for i in range(960):
     p = root / f"frame-{i:04}.png"
+    if not p.is_file(): sys.exit(f"Missing frame {p}")
     with p.open('rb') as f:
         header = f.read(24)
     if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II',header[16:]) != tuple(map(int,sys.argv[2:])):
         sys.exit(f"Wrong frame format or dimensions: {p}")
 PY
-    movie="$output/$mode.mp4"
+    movie="$frames/$mode.mp4"
     progress "encode-$mode" "$output/$mode-encode.log" run_ue ffmpeg -nostdin -y -v error -xerror \
         -framerate 30 -start_number 0 -i "$frames/frame-%04d.png" -frames:v 960 -an \
         -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart "$movie" || {
             tail -20 "$output/$mode-encode.log"; exit 1;
         }
-    [[ $(run_ue ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$movie") == 960 ]]
+    if [[ $(run_ue ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$movie") != 960 ]]; then
+        echo "Unexpected frame count in $movie" >&2
+        exit 1
+    fi
     for moment in 0015-empty 0500-mid-stream 0707-typed-input 0760-button-focus 0858-scrolled 0940-final; do
         run_ue cp "$frames/frame-${moment%%-*}.png" "$output/$mode-${moment#*-}.png"
     done
-    echo "OPENUI_CAPTURE_OK $movie"
+    run_ue mv "$movie" "$output/$mode.mp4"
+    echo "OPENUI_CAPTURE_OK $output/$mode.mp4"
 done
