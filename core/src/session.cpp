@@ -74,6 +74,9 @@ struct oui_session {
   }
   bool call(const string &id, bool force) {
     auto request = requests[id];
+    for (auto &dependency : request["waitFor"].items)
+      if (!results.has(dependency.str))
+        return false;
     auto tool = request["tool"].str;
     if (!tools.has(tool))
       return false;
@@ -93,15 +96,29 @@ struct oui_session {
   void render() {
     requests = obj();
     auto next = evaluate(program, library, edits, results, requests);
-    if (ended) {
-      bool reload = false;
-      for (auto &id : requests.keys)
-        if (!requests[id]["mutation"].truth())
-          reload |= call(id, false);
-      if (reload) {
-        requests = obj();
-        next = evaluate(program, library, edits, results, requests);
+    // Only dispatch a dependent query after its inputs have settled.
+    std::set<string> fired;
+    while (ended) {
+      vector<string> ready;
+      for (auto &id : requests.keys) {
+        auto &q = requests[id];
+        if (q["mutation"].truth() || fired.count(id))
+          continue;
+        bool waiting = false;
+        for (auto &dep : q["waitFor"].items)
+          if (!results.has(dep.str) || requests[dep.str] != lastCalls[dep.str])
+            waiting = true;
+        if (!waiting && tools.has(q["tool"].str) && lastCalls[id] != q)
+          ready.push_back(id);
       }
+      if (ready.empty())
+        break;
+      for (auto &id : ready) {
+        call(id, false);
+        fired.insert(id);
+      }
+      requests = obj();
+      next = evaluate(program, library, edits, results, requests);
     }
     if (snapshot != next) {
       snapshot = std::move(next);
@@ -115,6 +132,10 @@ struct oui_session {
     render();
     if (edits.keys.empty())
       defaults = snapshot["state"];
+    else {
+      V unused = obj();
+      defaults = evaluate(program, library, obj(), obj(), unused)["state"];
+    }
     dirty = false;
   }
   V patches() {
@@ -186,7 +207,8 @@ struct oui_session {
           edits.set(var.str, defaults[var.str]);
         render();
       } else if (action.is("Run")) {
-        if (!call(args.at(0).str, true))
+        if (!call(args.at(0).str, true) &&
+            requests[args.at(0).str]["mutation"].truth())
           break;
         render();
       } else {
@@ -212,9 +234,14 @@ struct oui_session {
         }
         if (!w.form.empty())
           event.set("formName", w.form);
-        V form = fields;
-        for (auto &k : snapshot["state"].keys)
-          form.set(k, snapshot["state"][k]);
+        V form = obj();
+        if (w.form.empty()) {
+          form = snapshot["state"];
+          for (auto &k : fields.keys)
+            if (fields[k].has("componentType"))
+              form.set(k, fields[k]);
+        } else if (fields.has(w.form))
+          form.set(w.form, fields[w.form]);
         if (!form.keys.empty())
           event.set("formState", form);
         events.add(std::move(event));
@@ -236,6 +263,8 @@ void oui_session_reset(oui_session *s) {
 }
 void oui_session_push(oui_session *s, const char *data, size_t n) {
   if (n) {
+    if (s->ended)
+      oui_session_reset(s);
     s->input.append(data, n);
     s->dirty = true;
     s->ended = false;
@@ -288,10 +317,8 @@ void oui_session_set_tool_result(oui_session *s, const char *tool,
 void oui_session_merge(oui_session *s, const char *data, size_t n) {
   s->input = oui::merge(s->input, n ? View(data, n) : View{});
   s->parser = {};
-  s->edits = obj();
   s->results = obj();
   s->lastCalls = obj();
-  s->fields = obj();
   oui_session_end(s);
 }
 }

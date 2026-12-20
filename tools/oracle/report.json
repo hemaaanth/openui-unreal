@@ -1,6 +1,6 @@
 {
   "version": "1.3.0",
-  "comparisons": 29994,
+  "comparisons": 31560,
   "mismatches": 0,
   "inputs": [
     {
@@ -463,6 +463,48 @@
       "id": "comment",
       "bytes": 60,
       "cuts": 61,
+      "mismatches": 0
+    },
+    {
+      "id": "crlf",
+      "bytes": 72,
+      "cuts": 73,
+      "mismatches": 0
+    },
+    {
+      "id": "surrogates",
+      "bytes": 36,
+      "cuts": 37,
+      "mismatches": 0
+    },
+    {
+      "id": "each",
+      "bytes": 80,
+      "cuts": 81,
+      "mismatches": 0
+    },
+    {
+      "id": "query-cycle",
+      "bytes": 101,
+      "cuts": 102,
+      "mismatches": 0
+    },
+    {
+      "id": "defaults",
+      "bytes": 84,
+      "cuts": 85,
+      "mismatches": 0
+    },
+    {
+      "id": "shared",
+      "bytes": 32,
+      "cuts": 33,
+      "mismatches": 0
+    },
+    {
+      "id": "math",
+      "bytes": 110,
+      "cuts": 111,
       "mismatches": 0
     }
   ],

@@ -66,6 +66,28 @@ add(
   "comment",
   '# head\nroot = Stack([Text("//#"), // trailing\nText("more")])',
 );
+add(
+  "crlf",
+  'root = Stack([t]) // page\r\n# note\r\nt = Text("line one\r\n// still text")\r\n',
+);
+add("surrogates", 'root = Stack([Text("\\ud83c\\udf0a")])');
+add(
+  "each",
+  'rows = [{name:"a"}, {name:"b"}]\nroot = Stack(@Each(rows, item, Text(item.name)))',
+);
+add(
+  "query-cycle",
+  'root = Stack([Text(a.label)])\na = Query("A", {id:b.id}, {label:"wait"})\nb = Query("B", {id:a.id}, {})',
+);
+add(
+  "defaults",
+  '$n = 4\n$m = $n + 1\n$label = @Upper("hi")\nroot = Stack([Metric("n",$m),Text($label)])',
+);
+add("shared", "root = Stack([t,t])\nt = Text(42)");
+add(
+  "math",
+  'root = Stack([Table([Col("ops", [@Sum([1,2]), @Avg([2,4]), @Round([1.25,-2.25],1),@First([3,4]),@Abs(-3)])])])',
+);
 function reference(spec) {
   const { schema, root } = spec;
   const components = Object.entries(spec.components).map(([name, config]) => {
