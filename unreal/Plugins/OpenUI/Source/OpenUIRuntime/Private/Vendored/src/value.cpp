@@ -1,11 +1,26 @@
-#include <openui/json.hpp>
 #include <charconv>
+#include <openui/json.hpp>
 namespace oui {
 View trim(View s) {
-  const auto i = s.find_first_not_of(" \t\n\r\v\f");
-  return i == View::npos
-             ? View{}
-             : s.substr(i, s.find_last_not_of(" \t\n\r\v\f") - i + 1);
+  constexpr View spaces = " \t\n\r\v\f";
+  constexpr View bom = "\xef\xbb\xbf";
+  while (!s.empty()) {
+    if (spaces.find(s.front()) != View::npos)
+      s.remove_prefix(1);
+    else if (s.starts_with(bom))
+      s.remove_prefix(bom.size());
+    else
+      break;
+  }
+  while (!s.empty()) {
+    if (spaces.find(s.back()) != View::npos)
+      s.remove_suffix(1);
+    else if (s.ends_with(bom))
+      s.remove_suffix(bom.size());
+    else
+      break;
+  }
+  return s;
 }
 string number(double n) {
   if (!std::isfinite(n))
@@ -51,6 +66,11 @@ double V::numeric(double fallback) const {
              : fallback;
 }
 string V::text() const {
+  if (kind == Number && !std::isfinite(num)) {
+    if (std::isnan(num))
+      return "NaN";
+    return num < 0 ? "-Infinity" : "Infinity";
+  }
   if (kind == String)
     return str;
   if (kind == Object)

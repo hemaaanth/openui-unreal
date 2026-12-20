@@ -249,6 +249,10 @@ struct oui_session {
     }
   }
 };
+const V &oui::snapshotValue(oui_session *s) {
+  s->sync();
+  return s->snapshot;
+}
 extern "C" {
 oui_session *oui_session_create(const char *spec, size_t n) {
   return new oui_session(parseJson(spec ? View(spec, n) : View{}));
@@ -280,8 +284,7 @@ uint64_t oui_session_revision(const oui_session *s) {
   return s->revision;
 }
 const char *oui_session_snapshot_json(oui_session *s, size_t *n) {
-  s->sync();
-  return s->send(s->snapshot, n);
+  return s->send(snapshotValue(s), n);
 }
 const char *oui_session_patches_json(oui_session *s, size_t *n) {
   auto v = s->patches();
