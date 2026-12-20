@@ -537,5 +537,25 @@
         ]
       }
     }
+  },
+  "components": {
+    "Stack": { "signature": "Stack(children: any[], direction?: \"row\" | \"column\", gap?: string, align?: string, justify?: string, wrap?: boolean)" },
+    "Card": { "signature": "Card(children: any[], variant?: \"card\" | \"sunk\" | \"clear\", direction?: \"row\" | \"column\", gap?: string, align?: string, justify?: string, wrap?: boolean)" },
+    "CardHeader": { "signature": "CardHeader(title?: string, subtitle?: string)" },
+    "TextContent": { "signature": "TextContent(text: string, size?: string)" },
+    "Table": { "signature": "Table(columns: Col[])" },
+    "Col": { "signature": "Col(label: string, data: any, type?: \"string\" | \"number\" | \"action\")" },
+    "BarChart": { "signature": "BarChart(labels: string[], series: Series[], variant?: \"grouped\" | \"stacked\", xLabel?: string, yLabel?: string, height?: number)" },
+    "LineChart": { "signature": "LineChart(labels: string[], series: Series[], variant?: \"linear\" | \"natural\" | \"step\", xLabel?: string, yLabel?: string, height?: number)" },
+    "Series": { "signature": "Series(category: string, values: (number | null)[])" },
+    "Form": { "signature": "Form(name: string, buttons: Buttons, fields?: FormControl[])" },
+    "FormControl": { "signature": "FormControl(label: string, input: Input | Select, hint?: string)" },
+    "Buttons": { "signature": "Buttons(buttons: Button[], direction?: \"row\" | \"column\")" },
+    "Input": { "signature": "Input(name: string, placeholder?: string, type?: \"text\" | \"email\" | \"password\" | \"number\" | \"url\", rules?: {}, value?: $binding<string>)" },
+    "Select": { "signature": "Select(name: string, items: SelectItem[], placeholder?: string, rules?: {}, value?: $binding<string>, size?: \"small\" | \"medium\" | \"large\")" },
+    "SelectItem": { "signature": "SelectItem(value: string, label: string)" },
+    "Button": { "signature": "Button(label: string, action?: ActionExpression, variant?: \"primary\" | \"secondary\" | \"tertiary\", type?: \"normal\" | \"destructive\", size?: string)" },
+    "Tag": { "signature": "Tag(text: string, icon?: any, size?: \"sm\" | \"md\" | \"lg\", variant?: string)" },
+    "Separator": { "signature": "Separator(orientation?: \"horizontal\" | \"vertical\", decorative?: boolean)" }
   }
 }
