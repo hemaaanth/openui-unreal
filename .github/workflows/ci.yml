@@ -21,16 +21,22 @@ jobs:
             terminal: ./build/ci/examples/terminal/openui-term
           - os: windows-latest
             terminal: ./build/ci/examples/terminal/Release/openui-term.exe
+          - os: windows-2022
+            terminal: ./build/ci/examples/terminal/Release/openui-term.exe
+            generator: Visual Studio 17 2022
     steps:
       - uses: actions/checkout@v4
       - name: Configure, build, and run the demo
         shell: pwsh
         env:
           TERMINAL: ${{ matrix.terminal }}
+          MATRIX_GENERATOR: ${{ matrix.generator }}
         run: |
+          $configureArgs = @('--preset', 'ci')
+          if ($env:MATRIX_GENERATOR) { $configureArgs += @('-G', $env:MATRIX_GENERATOR) }
           $timer = [System.Diagnostics.Stopwatch]::StartNew()
           try {
-            cmake --preset ci
+            cmake @configureArgs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             cmake --build --preset ci --parallel 2
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
