@@ -79,6 +79,10 @@ Use **Reset Stream** before replay. The **OpenUI Preview** editor tab reads the 
 
 ## Build and run
 
+**Source check — Pending.** After `Setup.sh`, run `UE_SRC=/content/ue-src/UnrealEngine UE_USER=uebuilder scripts/colab/source-check.sh`.
+This compiles the plugin and room against Unreal Engine 5.9 source headers.
+It does not link or run the project.
+
 Run these commands from the repository root. Set `UE_ROOT` to the directory that contains `Engine`.
 Use a writable project checkout and an installed engine accessible to the build user.
 The Colab scripts use Ubuntu 24.04 packages. When launched as root, they prepare dependencies and switch to `UE_USER` for Unreal.
