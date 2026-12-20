@@ -13,3 +13,8 @@ if(OPENUI_BUILD_TESTS)
   target_link_libraries(openui-conformance PRIVATE openui::core)
   add_test(NAME conformance COMMAND openui-conformance "${CMAKE_CURRENT_SOURCE_DIR}/../spec/fixtures/1.0")
 endif()
+
+if(OPENUI_BUILD_TESTS)
+  add_executable(openui-dump EXCLUDE_FROM_ALL ../tools/oracle/dump.cpp)
+  target_link_libraries(openui-dump PRIVATE openui::core)
+endif()
