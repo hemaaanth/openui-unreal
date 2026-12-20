@@ -63,6 +63,7 @@ jobs:
         run: |
           rm -f tools/oracle/report.json
           bash tools/oracle/run.sh
+          git diff --exit-code tools/oracle/report.json
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
@@ -71,12 +72,13 @@ jobs:
           if-no-files-found: error
 
   core-no-exceptions:
-    name: Core without exceptions or RTTI
+    name: Core tests without exceptions or RTTI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: cmake --preset ci-core-no-exceptions
       - run: cmake --build --preset ci-core-no-exceptions --parallel 2
+      - run: ctest --preset ci-core-no-exceptions --no-tests=error --verbose
 
   linux-compilers:
     name: Linux (${{ matrix.cxx }})

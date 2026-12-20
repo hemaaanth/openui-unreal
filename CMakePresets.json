@@ -14,7 +14,8 @@
     },
     {
       "name": "ci",
-      "inherits": "release"
+      "inherits": "release",
+      "cacheVariables": { "OPENUI_CORE_WARNINGS_AS_ERRORS": "ON" }
     },
     {
       "name": "ci-core-no-exceptions",
@@ -22,7 +23,7 @@
       "cacheVariables": {
         "CMAKE_CXX_FLAGS": "-fno-exceptions -fno-rtti",
         "OPENUI_BUILD_EXAMPLES": "OFF",
-        "OPENUI_BUILD_TESTS": "OFF"
+        "OPENUI_BUILD_TESTS": "ON"
       }
     }
   ],
@@ -33,8 +34,7 @@
     {
       "name": "ci-core-no-exceptions",
       "configurePreset": "ci-core-no-exceptions",
-      "configuration": "Release",
-      "targets": ["openui_core"]
+      "configuration": "Release"
     }
   ],
   "testPresets": [
@@ -43,6 +43,11 @@
       "configurePreset": "ci",
       "configuration": "Release",
       "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ci-core-no-exceptions",
+      "inherits": "ci",
+      "configurePreset": "ci-core-no-exceptions"
     }
   ]
 }
