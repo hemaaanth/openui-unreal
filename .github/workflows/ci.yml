@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  platforms:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            terminal: ./build/ci/examples/terminal/openui-term
+          - os: macos-latest
+            terminal: ./build/ci/examples/terminal/openui-term
+          - os: windows-latest
+            terminal: ./build/ci/examples/terminal/Release/openui-term.exe
+          - os: windows-2022
+            terminal: ./build/ci/examples/terminal/Release/openui-term.exe
+            generator: Visual Studio 17 2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure, build, and run the demo
+        shell: pwsh
+        env:
+          TERMINAL: ${{ matrix.terminal }}
+          MATRIX_GENERATOR: ${{ matrix.generator }}
+        run: |
+          $configureArgs = @('--preset', 'ci')
+          if ($env:MATRIX_GENERATOR) { $configureArgs += @('-G', $env:MATRIX_GENERATOR) }
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          try {
+            cmake @configureArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            cmake --build --preset ci --parallel 2
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $env:TERMINAL --plain --cps 0 --chunk 256 --library examples/shared/demo-library.json --stream examples/shared/streams/hero.oui
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $seconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+            "Configure + build + demo: $seconds s" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+      - name: CTest
+        run: ctest --preset ci --no-tests=error --verbose
+
+  oracle:
+    name: JS checks and differential oracle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix examples/shared
+      - run: npm test --prefix examples/shared
+      - name: Differential oracle
+        run: |
+          rm -f tools/oracle/report.json
+          bash tools/oracle/run.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: oracle-report
+          path: tools/oracle/report.json
+          if-no-files-found: error
+
+  core-no-exceptions:
+    name: Core without exceptions or RTTI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset ci-core-no-exceptions
+      - run: cmake --build --preset ci-core-no-exceptions --parallel 2
+
+  linux-compilers:
+    name: Linux (${{ matrix.cxx }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            cxx: g++
+          - cc: clang
+            cxx: clang++
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset ci
+      - run: cmake --build --preset ci --parallel 2
+      - run: ctest --preset ci --no-tests=error --verbose

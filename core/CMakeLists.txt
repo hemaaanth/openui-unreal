@@ -1,0 +1,22 @@
+add_library(openui_core STATIC src/session.cpp src/value.cpp src/parser.cpp src/evaluate.cpp src/builtins.cpp src/validation.cpp)
+add_library(openui::core ALIAS openui_core)
+target_include_directories(openui_core PUBLIC include)
+target_compile_features(openui_core PUBLIC cxx_std_20)
+if(MSVC)
+  target_compile_options(openui_core PRIVATE /W4 /utf-8)
+else()
+  target_compile_options(openui_core PRIVATE -Wall -Wextra)
+endif()
+
+if(OPENUI_BUILD_TESTS)
+  add_executable(openui-conformance tests/conformance.cpp)
+  target_link_libraries(openui-conformance PRIVATE openui::core)
+  add_test(NAME conformance COMMAND openui-conformance "${CMAKE_CURRENT_SOURCE_DIR}/../spec/fixtures/1.0")
+
+  add_executable(openui-dump EXCLUDE_FROM_ALL ../tools/oracle/dump.cpp)
+  target_link_libraries(openui-dump PRIVATE openui::core)
+
+  add_executable(openui-stream tests/stream.cpp)
+  target_link_libraries(openui-stream PRIVATE openui::core)
+  add_test(NAME stream COMMAND openui-stream "${CMAKE_CURRENT_SOURCE_DIR}/../spec/fixtures/1.0/library.json")
+endif()

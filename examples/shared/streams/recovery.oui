@@ -1,0 +1,3 @@
+root = Stack([Card([CardHeader("Radio check"), update])])
+update = TextContent()
+update = TextContent("Radio check complete. North Pier can receive the pilot.")
