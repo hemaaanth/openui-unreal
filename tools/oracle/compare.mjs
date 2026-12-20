@@ -88,6 +88,26 @@ add(
   "math",
   'root = Stack([Table([Col("ops", [@Sum([1,2]), @Avg([2,4]), @Round([1.25,-2.25],1),@First([3,4]),@Abs(-3)])])])',
 );
+add("bom", '\uFEFFroot = Stack([Text("bom")])');
+add("underflow-metric", 'root = Stack([Metric("x", 1e-400)])');
+add("overflow-text", "root = Stack([Text(1e309)])");
+add("underflow-state", "$v = 1e-400");
+add(
+  "overflow-state",
+  '$v = -1e309\nroot = Stack([Metric("limit", 1e309), Text("limit: " + $v)])',
+);
+add(
+  "number-boundaries",
+  'root = Stack([Table([Col("range", [5e-324, -1e-400, 1.7976931348623157e308, 1e+9999, -2E309, 1e309-1e309, "\\u0000NaN", null])])])',
+);
+// Encode before JSON serialization can turn Infinity and NaN into null.
+// Escape the tag prefix in ordinary strings, as openui-dump does.
+function encodeNumber(_, value) {
+  if (typeof value === "number" && !Number.isFinite(value))
+    return "\0" + String(value);
+  if (typeof value === "string" && value.startsWith("\0")) return "\0" + value;
+  return value;
+}
 function reference(spec) {
   const { schema, root } = spec;
   const components = Object.entries(spec.components).map(([name, config]) => {
@@ -183,14 +203,17 @@ function reference(spec) {
     }
     return normalize(
       JSON.parse(
-        JSON.stringify({
-          root: summary(tree),
-          errors: [...result.meta.errors, ...runtime],
-          unresolved: result.meta.unresolved,
-          orphans: result.meta.orphaned,
-          incomplete: result.meta.incomplete,
-          state: result.stateDeclarations ?? {},
-        }),
+        JSON.stringify(
+          {
+            root: summary(tree),
+            errors: [...result.meta.errors, ...runtime],
+            unresolved: result.meta.unresolved,
+            orphans: result.meta.orphaned,
+            incomplete: result.meta.incomplete,
+            state: result.stateDeclarations ?? {},
+          },
+          encodeNumber,
+        ),
       ),
     );
   }

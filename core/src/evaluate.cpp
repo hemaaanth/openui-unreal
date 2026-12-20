@@ -33,6 +33,14 @@ struct Evaluator {
   std::map<string, V> locals;
   size_t remaining = 100000, components = 0;
   int depth = 0;
+  bool hitLimit = false;
+  void limitError(const string &message) {
+    if (hitLimit)
+      return;
+    hitLimit = true;
+    error("runtime-error", "", "", true);
+    errors.items.back().set("message", message);
+  }
   Evaluator(const Program &prog, const V &lib, const V &changes, const V &data,
             V &calls)
       : p(prog), library(lib), edits(changes), results(data), requests(calls) {}
@@ -331,8 +339,11 @@ struct Evaluator {
     return plan(std::move(steps));
   }
   V eval(const Expr &x, const string &key, bool expression = false) {
-    if (!remaining || depth >= 128)
+    if (!remaining || depth >= 128) {
+      limitError(remaining ? "Evaluation depth exceeds 128"
+                           : "Evaluation budget exhausted");
       return {};
+    }
     --remaining;
     struct Guard {
       int &d;
@@ -395,8 +406,11 @@ struct Evaluator {
   }
   void visitQuery(const string &id, std::set<string> &done,
                   vector<string> &stack) {
-    if (stack.size() >= 128)
+    if (stack.size() >= 128) {
+      current = id;
+      limitError("Query dependency depth exceeds 128");
       return;
+    }
     stack.push_back(id);
     for (auto &dep : requests[id]["waitFor"].items) {
       auto start = std::find(stack.begin(), stack.end(), dep.str);
@@ -415,6 +429,11 @@ struct Evaluator {
     string entry;
     for (auto &stmt : p.order) {
       names.add(stmt->id);
+      if (stmt->depthExceeded) {
+        current = stmt->id;
+        error("parse-failed", "");
+        errors.items.back().set("message", "Expression depth exceeds 96");
+      }
       if (stmt->id == "root" || (entry.empty() && isComponent(stmt->expr) &&
                                  library["root"].is(stmt->expr.name)))
         entry = stmt->id;

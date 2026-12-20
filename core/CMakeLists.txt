@@ -23,6 +23,7 @@ if(OPENUI_BUILD_TESTS)
 
   add_executable(openui-dump EXCLUDE_FROM_ALL ../tools/oracle/dump.cpp)
   target_link_libraries(openui-dump PRIVATE openui::core)
+  target_include_directories(openui-dump PRIVATE src)
 
   add_executable(openui-stream tests/stream.cpp)
   target_link_libraries(openui-stream PRIVATE openui::core)
