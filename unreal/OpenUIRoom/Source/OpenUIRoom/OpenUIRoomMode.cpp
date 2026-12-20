@@ -80,7 +80,7 @@ void AOpenUIRoomStage::BeginPlay()
             + SVerticalBox::Slot().AutoHeight()
             [
                 SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")))
-                .BorderBackgroundColor(FLinearColor(.013f, .06f, .095f)).Padding(44, 15)
+                .BorderBackgroundColor(FLinearColor(.013f, .06f, .095f)).Padding(FMargin(44, 15))
                 [
                     SAssignNew(Caption, STextBlock).ColorAndOpacity(FLinearColor(.27f, .96f, .81f))
                     .Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 18))
@@ -94,8 +94,18 @@ void AOpenUIRoomStage::BeginPlay()
     Camera = GetWorld()->SpawnActor<ACameraActor>();
     if (Camera)
     {
-        Camera->GetCameraComponent()->SetFieldOfView(60);
-        Camera->GetCameraComponent()->SetConstraintAspectRatio(false);
+        UCameraComponent* Lens = Camera->GetCameraComponent();
+        Lens->SetFieldOfView(60);
+        Lens->SetConstraintAspectRatio(false);
+        Lens->SetPostProcessBlendWeight(1.f);
+        FPostProcessSettings& Exposure = Lens->PostProcessSettings;
+        Exposure.bOverride_AutoExposureMethod = true;
+        Exposure.AutoExposureMethod = AEM_Manual;
+        // Disabling physical camera exposure fixes manual metering at EV100 zero.
+        Exposure.bOverride_AutoExposureApplyPhysicalCameraExposure = true;
+        Exposure.AutoExposureApplyPhysicalCameraExposure = false;
+        Exposure.bOverride_AutoExposureBias = true;
+        Exposure.AutoExposureBias = 0.f;
         MoveCamera();
         if (auto* Controller = GetWorld()->GetFirstPlayerController()) Controller->SetViewTarget(Camera);
     }
@@ -258,8 +268,8 @@ void AOpenUIRoomStage::Tick(float DeltaSeconds)
     if (Frame >= 0 && !FramesDir.IsEmpty())
     {
         const FString File = FPaths::Combine(FramesDir, FString::Printf(TEXT("frame-%04d.png"), Frame));
-        // Include the viewport overlay in flat mode. The wall is already in the 3D render target.
-        FScreenshotRequest::RequestScreenshot(File, bFlat, false, false, FIntRect(0,0,0,0), bFlat);
+        // Flat mode includes the Slate overlay. The wall is part of the scene.
+        FScreenshotRequest::RequestScreenshot(File, bFlat, false);
     }
     ++Frame;
 }
