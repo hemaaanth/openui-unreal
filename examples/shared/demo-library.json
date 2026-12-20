@@ -1,0 +1,541 @@
+{
+  "id": "harbor-demo",
+  "version": "1.0.0",
+  "root": "Stack",
+  "schema": {
+    "properties": {
+      "Stack": { "$ref": "#/$defs/Stack" },
+      "Card": { "$ref": "#/$defs/Card" },
+      "CardHeader": { "$ref": "#/$defs/CardHeader" },
+      "TextContent": { "$ref": "#/$defs/TextContent" },
+      "Table": { "$ref": "#/$defs/Table" },
+      "Col": { "$ref": "#/$defs/Col" },
+      "BarChart": { "$ref": "#/$defs/BarChart" },
+      "LineChart": { "$ref": "#/$defs/LineChart" },
+      "Series": { "$ref": "#/$defs/Series" },
+      "Form": { "$ref": "#/$defs/Form" },
+      "FormControl": { "$ref": "#/$defs/FormControl" },
+      "Buttons": { "$ref": "#/$defs/Buttons" },
+      "Input": { "$ref": "#/$defs/Input" },
+      "Select": { "$ref": "#/$defs/Select" },
+      "SelectItem": { "$ref": "#/$defs/SelectItem" },
+      "Button": { "$ref": "#/$defs/Button" },
+      "Tag": { "$ref": "#/$defs/Tag" },
+      "Separator": { "$ref": "#/$defs/Separator" }
+    },
+    "$defs": {
+      "Stack": {
+        "type": "object",
+        "properties": {
+          "children": { "type": "array" },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "column"
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "none",
+              "xs",
+              "s",
+              "m",
+              "l",
+              "xl",
+              "2xl"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch",
+              "baseline"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between",
+              "around",
+              "evenly"
+            ]
+          },
+          "wrap": { "type": "boolean" }
+        },
+        "required": [
+          "children"
+        ]
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "$ref": "#/$defs/Stack" },
+                { "$ref": "#/$defs/Card" },
+                { "$ref": "#/$defs/CardHeader" },
+                { "$ref": "#/$defs/TextContent" },
+                { "$ref": "#/$defs/Table" },
+                { "$ref": "#/$defs/BarChart" },
+                { "$ref": "#/$defs/LineChart" },
+                { "$ref": "#/$defs/Form" },
+                { "$ref": "#/$defs/Button" },
+                { "$ref": "#/$defs/Buttons" },
+                { "$ref": "#/$defs/Tag" },
+                { "$ref": "#/$defs/Separator" }
+              ]
+            }
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "card",
+              "sunk",
+              "clear"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "column"
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "none",
+              "xs",
+              "s",
+              "m",
+              "l",
+              "xl",
+              "2xl"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch",
+              "baseline"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between",
+              "around",
+              "evenly"
+            ]
+          },
+          "wrap": { "type": "boolean" }
+        },
+        "required": [
+          "children"
+        ]
+      },
+      "CardHeader": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" }
+        },
+        "required": []
+      },
+      "TextContent": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "default",
+              "large",
+              "small-heavy",
+              "large-heavy"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/Col" }
+          }
+        },
+        "required": [
+          "columns"
+        ]
+      },
+      "Col": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "data": {},
+          "type": {
+            "type": "string",
+            "enum": [
+              "string",
+              "number",
+              "action"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "data"
+        ]
+      },
+      "BarChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "series": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/Series" }
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "grouped",
+              "stacked"
+            ]
+          },
+          "xLabel": { "type": "string" },
+          "yLabel": { "type": "string" },
+          "height": { "type": "number" }
+        },
+        "required": [
+          "labels",
+          "series"
+        ]
+      },
+      "LineChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "series": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/Series" }
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "linear",
+              "natural",
+              "step"
+            ]
+          },
+          "xLabel": { "type": "string" },
+          "yLabel": { "type": "string" },
+          "height": { "type": "number" }
+        },
+        "required": [
+          "labels",
+          "series"
+        ]
+      },
+      "Series": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string" },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "category",
+          "values"
+        ]
+      },
+      "Form": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "buttons": { "$ref": "#/$defs/Buttons" },
+          "fields": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/FormControl" }
+          }
+        },
+        "required": [
+          "name",
+          "buttons"
+        ]
+      },
+      "FormControl": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "input": {
+            "anyOf": [
+              { "$ref": "#/$defs/Input" },
+              { "$ref": "#/$defs/Select" }
+            ]
+          },
+          "hint": { "type": "string" }
+        },
+        "required": [
+          "label",
+          "input"
+        ]
+      },
+      "Buttons": {
+        "type": "object",
+        "properties": {
+          "buttons": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/Button" }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "column"
+            ]
+          }
+        },
+        "required": [
+          "buttons"
+        ]
+      },
+      "Input": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "placeholder": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "email",
+              "password",
+              "number",
+              "url"
+            ]
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "required": { "type": "boolean" },
+              "email": { "type": "boolean" },
+              "url": { "type": "boolean" },
+              "numeric": { "type": "boolean" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "minLength": { "type": "number" },
+              "maxLength": { "type": "number" },
+              "pattern": { "type": "string" }
+            },
+            "required": []
+          },
+          "value": { "type": "string" }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Select": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/SelectItem" }
+          },
+          "placeholder": { "type": "string" },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "required": { "type": "boolean" },
+              "email": { "type": "boolean" },
+              "url": { "type": "boolean" },
+              "numeric": { "type": "boolean" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "minLength": { "type": "number" },
+              "maxLength": { "type": "number" },
+              "pattern": { "type": "string" }
+            },
+            "required": []
+          },
+          "value": { "type": "string" },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ]
+      },
+      "SelectItem": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" },
+          "label": { "type": "string" }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "Button": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "action": { "$ref": "#/$defs/ActionExpression" },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "secondary",
+              "tertiary"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "destructive"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "extra-small",
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "Tag": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string" },
+          "icon": {},
+          "size": {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "danger"
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Separator": {
+        "type": "object",
+        "properties": {
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          "decorative": { "type": "boolean" }
+        },
+        "required": []
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": { "type": "string" }
+            },
+            "required": [
+              "type",
+              "url"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": { "type": "string" }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string" },
+              "params": { "type": "object" }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  platforms:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            terminal: ./build/ci/examples/terminal/openui-term
+          - os: macos-latest
+            terminal: ./build/ci/examples/terminal/openui-term
+          - os: windows-latest
+            terminal: ./build/ci/examples/terminal/Release/openui-term.exe
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure, build, and run the demo
+        shell: pwsh
+        env:
+          TERMINAL: ${{ matrix.terminal }}
+        run: |
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          try {
+            cmake --preset ci
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            cmake --build --preset ci --parallel 2
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if (Test-Path examples/terminal/CMakeLists.txt) {
+              & $env:TERMINAL --plain --cps 0 --library examples/shared/demo-library.json --stream examples/shared/streams/hero.oui
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } finally {
+            $seconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+            "Configure + build + demo: $seconds s" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+      - name: CTest
+        run: ctest --preset ci
+
+  oracle:
+    name: JS checks and differential oracle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix examples/shared
+      - run: npm test --prefix examples/shared
+      - name: Differential oracle
+        if: ${{ hashFiles('tools/oracle/run.sh') != '' }}
+        run: bash tools/oracle/run.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('tools/oracle/run.sh') != '' }}
+        with:
+          name: oracle-report
+          path: '**/report.json'
+          if-no-files-found: error
+
+  core-no-exceptions:
+    name: Core without exceptions or RTTI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset ci-core-no-exceptions
+      - run: cmake --build --preset ci-core-no-exceptions --parallel 2
+
+  linux-compilers:
+    name: Linux (${{ matrix.cxx }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cc: gcc
+            cxx: g++
+          - cc: clang
+            cxx: clang++
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset ci
+      - run: cmake --build --preset ci --parallel 2
+      - run: ctest --preset ci
