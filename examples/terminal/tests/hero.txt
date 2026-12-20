@@ -1,0 +1,68 @@
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Harbor operations                                                            │
+│ Morning briefing · Tuesday, 06:00 local                                      │
+│                                                                              │
+│ The morning tide gives crews an extra hour at the outer berths. Keep the tug │
+│ at North Pier until the pilot confirms the wind reading.                     │
+│ ‹ Pilot on duty ›  ‹ Outer berths open ›  ‹ Review at 09:00 ›                │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Berth schedule                                                               │
+│ Six vessel movements from 06:10 to 10:30                                     │
+│                                                                              │
+│ Time  │ Vessel    │ Berth   │ Movement                                       │
+│ ──────┼───────────┼─────────┼─────────                                       │
+│ 06:10 │ Northstar │ North 2 │ Arrive                                         │
+│ 06:40 │ Juniper   │ East 1  │ Depart                                         │
+│ 07:25 │ Tern      │ East 3  │ Arrive                                         │
+│ 08:15 │ Bluefin   │ South 1 │ Shift                                          │
+│ 09:05 │ Meridian  │ North 2 │ Depart                                         │
+│ 10:30 │ Cedar Bay │ Outer 4 │ Arrive                                         │
+│                                                                              │
+│ All times are local. The pilot confirms arrivals by radio before each berth  │
+│ handoff.                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Morning traffic                                                              │
+│ Planned vessel movements and forecast wind                                   │
+│                                                                              │
+│ Vessels                                                                      │
+│ Vessel movements                                                             │
+│ 06 │ █████████ 2                                                             │
+│ 07 │ ██████████████ 3                                                        │
+│ 08 │ ██████████████████ 4                                                    │
+│ 09 │ ████████████████████████████████ 7                                      │
+│ 10 │ ███████████████████████ 5                                               │
+│ 11 │ ██████████████ 3                                                        │
+│ 12 │ █████████ 2                                                             │
+│                                                                              │
+│ ──────────────────────────────────────────────────────────────────────────── │
+│ Knots                                                                        │
+│ Wind (kt)                                                                    │
+│ 17 │                   ▄▄▀█▀▀▀▄▄▄                                            │
+│    │                ▄▀▀          █▀▀▀▄▄▄                                     │
+│    │         ▄▄▄▀▀▀█                    █▀▀▀▄▄▄                              │
+│    │  ▄▄▄▀▀▀█                                  █                             │
+│ 9  │ █                                                                       │
+│      06     07     08     09     10     11     12                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Send the shift handoff                                                       │
+│ Use the contact and watch below to prepare a short dispatch note.            │
+│                                                                              │
+│ On-duty contact: ⟦ Maya Chen ⟧                                               │
+│ Watch: ⟦ Dawn watch ▾ ⟧                                                      │
+│                                                                              │
+│ [ Draft handoff ]  [ Use dawn watch ]                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────────────────────────────────╮
+│ Before the next watch                                                        │
+│ Three items to confirm                                                       │
+│                                                                              │
+│ Pilot: confirm the outer berth wind reading at 09:00.                        │
+│ Dispatch: keep South 1 clear until Bluefin completes its shift.              │
+│ Next watch: send the berth schedule with the updated wind forecast.          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+2470 bytes  ·  rev 78  ·  complete  ·  0 errors
