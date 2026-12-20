@@ -14,12 +14,32 @@ Input is scripted. The camera and room are built in C++.
 | Flat screen rendering and scripted input | Pending |
 | Video capture and GPU path | Pending |
 
-The scripts print `OPENUI_GPU_PATH nvidia` or `OPENUI_GPU_PATH lavapipe` after a Vulkan probe.
+The coordinator ran `scripts/colab/gpu-setup.sh` on a Colab L4 with revision `85d7fee`.
+The private EGL probe printed `OPENUI_GPU_PATH nvidia`. The device was an NVIDIA L4 with driver 580.82.07.
+The fallback probe on revision `73e9d4b` printed `OPENUI_GPU_PATH lavapipe`.
 Check the capture log before reporting the renderer. A successful probe alone cannot prove an Unreal capture.
 
 No Unreal tests on Windows or macOS. No physical gamepad, VR, cooked build or packaged build tests.
 The recordings are local fixtures. The renderer covers the shared demo library. Select cycles through choices on activation.
 Charts draw grouped bars or straight line segments. Some optional style properties, including wrapping and chart variants, have no effect.
+
+### Check the vendored core without Unreal
+
+On Linux, Clang 14 compiled the plugin copy with exceptions and RTTI disabled.
+The conformance test passed 71 of 71 fixtures. The session test passed.
+These checks cover the core only. Run them from the repository root.
+
+```bash
+unreal/scripts/sync-core.sh --check
+mkdir -p out/unreal-check
+v=unreal/Plugins/OpenUI/Source/OpenUIRuntime/Private/Vendored
+for test in conformance stream; do
+    clang++ -std=c++20 -O1 -fno-exceptions -fno-rtti -Wall -Wextra -Wshadow -Werror \
+        -I"$v/include" "$v"/src/*.cpp "core/tests/$test.cpp" -o "out/unreal-check/$test"
+done
+out/unreal-check/conformance spec/fixtures/1.0
+out/unreal-check/stream spec/fixtures/1.0/library.json
+```
 
 ## Use the plugin in a C++ project
 
