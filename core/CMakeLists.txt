@@ -1,4 +1,4 @@
-add_library(openui_core STATIC src/session.cpp src/value.cpp src/parser.cpp)
+add_library(openui_core STATIC src/session.cpp src/value.cpp src/parser.cpp src/evaluate.cpp src/builtins.cpp)
 add_library(openui::core ALIAS openui_core)
 target_include_directories(openui_core PUBLIC include)
 target_compile_features(openui_core PUBLIC cxx_std_20)
