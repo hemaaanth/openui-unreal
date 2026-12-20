@@ -1,8 +1,11 @@
 #include "Misc/AutomationTest.h"
+#include "Containers/StringConv.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "SOpenUIView.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Input/Events.h"
+#include "InputCoreTypes.h"
 #include "Framework/Text/TextLayout.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -194,6 +197,50 @@ bool FOpenUIRecovery::RunTest(const FString&)
     FString Text;
     TestTrue(TEXT("Recovered text"), Update && Update->Props->TryGetStringField(TEXT("text"), Text) &&
         Text.StartsWith(TEXT("Radio check complete.")));
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOpenUIHero, "OpenUI.Stream.Hero", TestContexts)
+bool FOpenUIHero::RunTest(const FString&)
+{
+    FOpenUIFixture Fixture;
+    if (!Fixture.Init(*this)) return false;
+    TArray<uint8> Data;
+    if (!TestTrue(TEXT("Hero stream loaded"), FFileHelper::LoadFileToArray(Data,
+        *FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Data/streams/hero.oui"))))) return false;
+    const auto View = Fixture.View;
+    auto& App = FSlateApplication::Get();
+    for (int32 Offset = 0; Offset < Data.Num(); Offset += 3)
+    {
+        const int32 Frame = 45 + Offset / 3;
+        View->PushChunk(MakeArrayView(Data.GetData() + Offset, FMath::Min(3, Data.Num() - Offset)));
+        if (Frame == 427) App.SetKeyboardFocus(View);
+        if (Frame == 665 || Frame == 716 || Frame == 746) Fixture.Press(EKeys::Gamepad_DPad_Down);
+        if (Frame == 674)
+        {
+            if (!TestEqual(TEXT("Contact focus"), View->FocusedKey(), FString(TEXT("operator")))) return false;
+            for (TCHAR Ch : FString(TEXT("Ari Park")))
+                App.ProcessKeyCharEvent(FCharacterEvent(Ch, FModifierKeysState(), 0u, false));
+        }
+        if (Frame == 729 || Frame == 777) Fixture.Press(EKeys::Gamepad_FaceButton_Bottom);
+        Fixture.Layout();
+    }
+    View->EndStream();
+    TestEqual(TEXT("Button focus"), View->FocusedKey(), FString(TEXT("send")));
+    TestEqual(TEXT("Handoff"), Fixture.Message, FString(TEXT("Draft a shift handoff from this briefing.")));
+    const TSharedPtr<FJsonObject>* State = nullptr;
+    if (!TestTrue(TEXT("Form state"), Fixture.LastEvent && Fixture.LastEvent->TryGetObjectField(TEXT("formState"), State))) return false;
+    const TSharedPtr<FJsonObject>* Handoff = nullptr;
+    if (!TestTrue(TEXT("Form scope"), (*State)->TryGetObjectField(TEXT("handoff"), Handoff))) return false;
+    auto ReadField = [Handoff](const TCHAR* Name)
+    {
+        const TSharedPtr<FJsonObject>* Field = nullptr;
+        FString Value;
+        if ((*Handoff)->TryGetObjectField(Name, Field)) (*Field)->TryGetStringField(TEXT("value"), Value);
+        return Value;
+    };
+    TestEqual(TEXT("Contact binding"), ReadField(TEXT("contact")), FString(TEXT("Ari Park")));
+    TestEqual(TEXT("Watch binding"), ReadField(TEXT("shift")), FString(TEXT("day")));
     return true;
 }
 #endif

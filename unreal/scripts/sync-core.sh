@@ -6,6 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/{Vendored,Data/streams}
 cp -R core/include core/src "$tmp/Vendored/"
+cp LICENSE NOTICE "$tmp/Vendored/"
 cp examples/shared/demo-library.json "$tmp/Data/"
 cp examples/shared/streams/*.oui "$tmp/Data/streams/"
 for dst in unreal/Plugins/OpenUI/Source/OpenUIRuntime/Private/Vendored unreal/OpenUIRoom/Content/Data; do

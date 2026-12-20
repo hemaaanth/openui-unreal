@@ -2,6 +2,8 @@
 #include "OpenUISession.h"
 #include "OpenUIWidgets.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Input/Events.h"
+#include "InputCoreTypes.h"
 #include "Serialization/JsonSerializer.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"

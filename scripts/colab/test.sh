@@ -19,7 +19,7 @@ failed = results.get('failed', 0)
 pending = results.get('notrun', 0) + results.get('inprocess', 0)
 print(f"OPENUI_TESTS passed={passed} failed={failed}")
 print(f"report={path} pending={pending} exit={sys.argv[2]}")
-if not results or pending or passed < 4 or failed or int(sys.argv[2]):
+if not results or pending or passed < 5 or failed or int(sys.argv[2]):
     print("Missing, incomplete or failing OpenUI automation run")
     sys.exit(1)
 PY

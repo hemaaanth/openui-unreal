@@ -221,8 +221,12 @@ public:
     {
         if (Editor)
         {
-            Editor->SetHintText(FText::FromString(String(Props, TEXT("placeholder"))));
-            Editor->SetIsPassword(String(Props, TEXT("type")) == TEXT("password"));
+            if (LastProps.Pin() != Props)
+            {
+                LastProps = Props;
+                Editor->SetHintText(FText::FromString(String(Props, TEXT("placeholder"))));
+                Editor->SetIsPassword(String(Props, TEXT("type")) == TEXT("password"));
+            }
             // Never echo an edit into Slate. SetText can move the caret and selection.
             if (Value.IsSet() && !Editor->GetText().ToString().Equals(Value.GetValue(), ESearchCase::CaseSensitive))
             {
@@ -276,6 +280,7 @@ private:
     }
     FLinearColor Fill = Night;
     FButtonStyle ButtonStyle;
+    TWeakPtr<FJsonObject> LastProps;
     TSharedPtr<SEditableText> Editor;
     TSharedPtr<STextBlock> Caption;
     FItems Choices;
