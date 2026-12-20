@@ -56,6 +56,8 @@ void SOpenUIView::ClearTree()
 void SOpenUIView::Reset()
 {
     Session->Reset();
+    // Reset preserves the previous diff base. Consume the removals before discarding our nodes.
+    Session->Patches();
     ClearTree();
 }
 
@@ -248,4 +250,9 @@ FReply SOpenUIView::OnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent&
         return FReply::Handled();
     }
     return SCompoundWidget::OnPreviewKeyDown(Geometry, Event);
+}
+
+FString SOpenUIView::VisibleWarning() const
+{
+    return WarningText->GetVisibility().IsVisible() ? WarningText->GetText().ToString() : FString();
 }

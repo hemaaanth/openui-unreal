@@ -46,6 +46,8 @@ public:
     bool FocusNode(const FString& NodeKey, bool bReveal = true);
     FString FocusedKey() const;
     float ScrollOffset() const;
+    TSharedRef<SScrollBox> GetScroller() const { return Scroller.ToSharedRef(); }
+    FString VisibleWarning() const;
     float ScrollLimit() const;
     void ScrollTo(float Offset);
     virtual bool SupportsKeyboardFocus() const override { return true; }

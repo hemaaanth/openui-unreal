@@ -46,7 +46,7 @@ AOpenUIRoomMode::AOpenUIRoomMode()
 void AOpenUIRoomMode::StartPlay()
 {
     Super::StartPlay();
-    GetWorld()->SpawnActor<AOpenUIRoomStage>();
+    if (!FParse::Param(FCommandLine::Get(), TEXT("OpenUITests"))) GetWorld()->SpawnActor<AOpenUIRoomStage>();
 }
 
 AOpenUIRoomStage::AOpenUIRoomStage()

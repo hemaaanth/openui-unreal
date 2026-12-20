@@ -6,7 +6,7 @@ public class OpenUITests : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PrivateDependencyModuleNames.AddRange(new[] {
-            "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "InputCore", "OpenUIRuntime"
+            "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "InputCore", "OpenUIRuntime", "Json"
         });
     }
 }

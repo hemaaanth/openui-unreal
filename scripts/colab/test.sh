@@ -5,7 +5,7 @@ report=$(run_ue mktemp -d "$output/report.XXXXXX")
 log="$output/tests.log"
 status=0
 progress tests "$log" run_ue timeout -k 30s "${OPENUI_TEST_TIMEOUT:-20m}" "$editor" "$project" \
-    -game -nullrhi -unattended -nosplash -nosound -stdout -FullStdOutLogOutput \
+    -game -OpenUITests -nullrhi -unattended -nosplash -nosound -stdout -FullStdOutLogOutput \
     -NoP4 -NoCrashDialog -ExecCmds="Automation RunTests OpenUI." \
     -TestExit="Automation Test Queue Empty" "-ReportExportPath=$report" || status=$?
 python3 - "$report/index.json" "$status" <<'PY' | tee "$output/tests.txt" || { tail -60 "$log"; exit 1; }
