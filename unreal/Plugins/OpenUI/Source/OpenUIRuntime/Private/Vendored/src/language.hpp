@@ -1,7 +1,7 @@
 #pragma once
-#include "value.hpp"
 #include <map>
 #include <memory>
+#include <openui/json.hpp>
 #include <set>
 
 namespace oui {
@@ -28,6 +28,9 @@ struct Expr {
   }
 };
 bool builtin(View name);
+size_t utf16Length(View);
+V operation(View, const V&, const V&);
+V function(View, const V&);
 struct Statement {
   string id, raw;
   Expr expr;

@@ -4,6 +4,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <utility>
+#include <initializer_list>
 namespace oui {
 using std::string;
 using std::vector;
@@ -76,3 +78,15 @@ inline V obj(std::initializer_list<std::pair<string, V>> fields = {}) {
 inline V arr(vector<V> values = {}) { return V::array(std::move(values)); }
 V parseJson(View s, bool *ok = nullptr);
 } // namespace oui
+
+namespace openui {
+using Json = oui::Value;
+// Parse UTF-8 JSON. On error return null and set *ok to false.
+// Check .kind against Json::Null, Bool, Number, String, Array or Object.
+// Use .str, .num, .truth(), .items and .keys. Objects keep insertion order.
+// json["name"] and json.at(index) return null for missing entries.
+// Keep the parent value alive while using references to children.
+inline Json parse_json(std::string_view input, bool *ok = nullptr) {
+  return oui::parseJson(input, ok);
+}
+}
