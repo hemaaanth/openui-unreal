@@ -86,10 +86,10 @@ void check(std::string_view library) {
 void bench(std::string_view library) {
   std::string source = "root = Stack([";
   for (int i = 0; i < 20; ++i)
-    source += "n" + std::to_string(i) + ",";
+    source.append("n").append(std::to_string(i)).append(",");
   source += "])";
   for (int i = 0; i < 20; ++i) {
-    source += "\nn" + std::to_string(i) + " = Text(\"";
+    source.append("\nn").append(std::to_string(i)).append(" = Text(\"");
     source +=
         std::string(i == 19 ? 20480 - source.size() - 2 : 996, char('a' + i));
     source += "\")";
