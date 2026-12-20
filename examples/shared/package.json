@@ -1,0 +1,6 @@
+{
+  "name": "openui-recorded-demos",
+  "private": true,
+  "scripts": { "test": "node check-streams.mjs" },
+  "dependencies": { "@openuidev/lang-core": "1.3.0" }
+}
