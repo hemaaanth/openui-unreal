@@ -27,12 +27,21 @@ chmod 644 "$list"
 
 # BuildMode selects only the requested Clang actions. The action filter also
 # excludes linking. Force internal UHT and disable PCHs and cached compiles.
+compile_sources() {
+    local dll="$UE_SRC/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll"
+    # Linux/Build.sh -buildubt builds the assembly but skips publication.
+    if [[ ! -f $dll && ! -f $UE_SRC/Engine/Build/InstalledBuild.txt ]]; then
+        run_ue bash "$UE_SRC/Engine/Build/BatchFiles/BuildUBT.sh" || return $?
+    fi
+    [[ -s $dll ]] || { echo "error: missing $dll" >&2; return 1; }
+    run_ue bash "$build" OpenUIRoomEditor Linux Development \
+        "-Project=$project" "-FileList=$list" -ActionTypeFilter=Compile \
+        -ForceHeaderGeneration -NoUBTMakefiles -NoHotReload -NoEngineChanges \
+        -NoPCH -NoSharedPCH -NoUBA -NoCache -NoXGE -NoFASTBuild -NoSNDBS -WaitMutex
+}
 started=$(date +%s%N)
 status=0
-progress source-check "$log" run_ue bash "$build" OpenUIRoomEditor Linux Development \
-    "-Project=$project" -buildubt "-FileList=$list" -ActionTypeFilter=Compile \
-    -ForceHeaderGeneration -NoUBTMakefiles -NoHotReload -NoEngineChanges \
-    -NoPCH -NoSharedPCH -NoUBA -NoCache -NoXGE -NoFASTBuild -NoSNDBS -WaitMutex || status=$?
+progress source-check "$log" compile_sources || status=$?
 
 python3 - "$list" "$log" "$errors" "$started" "$status" <<'PY'
 import re
