@@ -60,6 +60,7 @@ void UOpenUIView::EndStream()
 
 void UOpenUIView::Receive(const FString& Kind, const TSharedPtr<FJsonObject>& Event)
 {
+    if (!Event) return;
     if (Kind == TEXT("continue_conversation"))
     {
         OnToAssistant.Broadcast(OpenUIWidgets::String(Event, TEXT("humanFriendlyMessage")));
@@ -72,8 +73,10 @@ void UOpenUIView::Receive(const FString& Kind, const TSharedPtr<FJsonObject>& Ev
     else
     {
         FString Json;
-        FJsonSerializer::Serialize(Event, TJsonWriterFactory<>::Create(&Json));
-        OnCustomAction.Broadcast(Kind, Json);
+        if (FJsonSerializer::Serialize(Event.ToSharedRef(), TJsonWriterFactory<>::Create(&Json)))
+        {
+            OnCustomAction.Broadcast(Kind, Json);
+        }
     }
 }
 

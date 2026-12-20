@@ -32,7 +32,7 @@ public:
         SAssignNew(Box, SStackBox).Orientation(Orient_Vertical);
         if (Name == TEXT("Card"))
         {
-            ChildSlot [ SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor(Panel).Padding(32, 24)[Box.ToSharedRef()] ];
+            ChildSlot [ SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor(Panel).Padding(FMargin(32, 24))[Box.ToSharedRef()] ];
         }
         else if (Name == TEXT("FormControl"))
         {
@@ -104,7 +104,7 @@ public:
         {
             Main = Label(17, Mint, true);
             ChildSlot [ SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor(Night)
-                .Padding(16, 8).HAlign(HAlign_Center)[Main.ToSharedRef()] ];
+                .Padding(FMargin(16, 8)).HAlign(HAlign_Center)[Main.ToSharedRef()] ];
         }
         else if (Name == TEXT("Separator"))
         {
@@ -193,7 +193,7 @@ public:
     {
         if (Name == TEXT("Input"))
         {
-            Editor = SNew(SEditableText).Font(Font(22)).ColorAndOpacity(Ink).HintColorAndOpacity(Muted)
+            Editor = SNew(SEditableText).Font(Font(22)).ColorAndOpacity(Ink)
                 .SelectAllTextWhenFocused(true).OnTextChanged(this, &SControl::Changed);
             FocusTarget = Editor;
         }

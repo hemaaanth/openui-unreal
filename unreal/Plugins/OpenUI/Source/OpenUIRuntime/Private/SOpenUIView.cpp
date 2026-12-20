@@ -21,7 +21,7 @@ void SOpenUIView::Construct(const FArguments& Args)
     HostEvent = Args._OnHostEvent;
     ChildSlot
     [
-        SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(Night).Padding(32, 18)
+        SNew(SBorder).BorderImage(WhiteBrush()).BorderBackgroundColor(Night).Padding(FMargin(32, 18))
         [
             SNew(SVerticalBox)
             + SVerticalBox::Slot().AutoHeight()

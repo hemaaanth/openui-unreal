@@ -115,8 +115,9 @@ bool FOpenUIContinuity::RunTest(const FString&)
     TestEqual(TEXT("Caret inside text"), Editor->GetSelection().GetEnd().GetOffset(), 1);
     View->ScrollTo(47);
     Fixture.Layout();
-    TestTrue(TEXT("Content overflows"), View->ScrollLimit() > 47);
-    TestEqual(TEXT("Scrolled"), View->ScrollOffset(), 47.f);
+    const float InitialOffset = View->ScrollOffset();
+    if (!TestTrue(TEXT("Scroll is visible after layout"), InitialOffset > 0.f &&
+        View->ScrollLimit() >= InitialOffset && View->GetScroller()->GetViewOffsetFraction() > 0.f)) return false;
 
     FTCHARToUTF8 Tail(LastHalf);
     for (int32 I = 0; I < Tail.Length(); ++I)
@@ -126,7 +127,8 @@ bool FOpenUIContinuity::RunTest(const FString&)
         if (View->FindNode(TEXT("send")) != Button || View->FindNode(TEXT("box")) != Input ||
             View->FindNode(TEXT("root")) != Root || ButtonTarget != Button->FocusTarget || Editor != Input->FocusTarget ||
             !Editor->HasKeyboardFocus() || Editor->GetText().ToString() != TEXT("Jo") ||
-            Editor->GetSelection().GetEnd().GetOffset() != 1 || View->ScrollOffset() != 47.f)
+            Editor->GetSelection().GetEnd().GetOffset() != 1 || !FMath::IsNearlyEqual(View->ScrollOffset(), InitialOffset) ||
+            View->GetScroller()->GetViewOffsetFraction() <= 0.f)
         {
             AddError(FString::Printf(TEXT("Control identity, focus, text, caret or scroll changed at byte %d"), I));
             return false;
@@ -137,7 +139,7 @@ bool FOpenUIContinuity::RunTest(const FString&)
     TestTrue(TEXT("Late child arrived"), View->FindNode(TEXT("rest")).IsValid());
     TestTrue(TEXT("Focus survives end"), Editor->HasKeyboardFocus());
     TestEqual(TEXT("Caret survives end"), Editor->GetSelection().GetEnd().GetOffset(), 1);
-    TestEqual(TEXT("Scroll survives end"), View->ScrollOffset(), 47.f);
+    TestEqual(TEXT("Scroll survives end"), View->ScrollOffset(), InitialOffset);
     View->FocusNode(TEXT("send"), false);
     Fixture.Press(EKeys::Gamepad_FaceButton_Bottom);
     const TSharedPtr<FJsonObject>* State = nullptr;

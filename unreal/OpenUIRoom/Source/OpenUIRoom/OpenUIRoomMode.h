@@ -8,6 +8,7 @@ class ACameraActor;
 class UOpenUIView;
 class UOpenUIStreamPlayer;
 class STextBlock;
+class SWidget;
 
 UCLASS()
 class AOpenUIRoomMode : public AGameModeBase

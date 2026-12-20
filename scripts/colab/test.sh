@@ -14,7 +14,7 @@ import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
 results = {}
 if path.is_file():
-    results = {k.lower(): v for k,v in json.loads(path.read_text(encoding='utf-8-sig')).items()}
+    results = {k.lower(): v for k,v in json.loads(path.read_bytes()).items()}
 passed = results.get('succeeded', 0) + results.get('succeededwithwarnings', 0)
 failed = results.get('failed', 0)
 pending = results.get('notrun', 0) + results.get('inprocess', 0)
