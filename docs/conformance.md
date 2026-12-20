@@ -1,6 +1,6 @@
 # OpenUI Lang conformance
 
-The C++ core passed **71 of 71** fixture checks. The streaming oracle found **0 mismatches in 31,560 comparisons**. These results cover the inputs listed in the [report](../tools/oracle/report.json).
+The C++ core passed **71 of 71** fixture checks. The streaming oracle found **0 mismatches in 32,490 comparisons**. These results cover the inputs listed in the [report](../tools/oracle/report.json).
 
 ## Build and test
 
@@ -23,6 +23,7 @@ Local runs used CMake 3.25.1, GCC 12.2.0 and Clang 14.0.6 on Linux. Both compile
 ```text
 conformance: level1 59/59 level2 12/12 total 71/71
 session: keys, UTF-8, patches, merge, reset, state and events passed
+boundaries: BOM, numbers and depth diagnostics passed
 100% tests passed, 0 tests failed out of 2
 ```
 
@@ -63,15 +64,19 @@ npm ls --prefix tools/oracle
 node -p 'require("./tools/oracle/report.json").inputs.reduce((n,x)=>n+x.cuts,0)'
 ```
 
-Node v22.24.0 used the locked `@openuidev/lang-core@1.3.0` package. The command printed `oracle: inputs 84 comparisons 31560 mismatches 0`. The JS evaluator also prints a warning for the fixture with an inline Query. The case stays in the comparison.
+Node v22.24.0 used the locked `@openuidev/lang-core@1.3.0` package. The command printed `oracle: inputs 90 comparisons 32490 mismatches 0`. The JS evaluator also prints a warning for the fixture with an inline Query. The case stays in the comparison.
 
-There are 54 program files, 4 joined chunk lists, 5 raw patches, 5 merged programs, 4 shared streams and 12 additional cases. The demo streams use the demo library. Other inputs use the fixture library.
+There are 54 program files, 4 joined chunk lists, 5 raw patches, 5 merged programs, 4 shared streams and 18 additional cases. The demo streams use the demo library. Other inputs use the fixture library.
 
-There are 10,520 byte offsets, including the start and end of every input. Each cut starts a fresh stream. C++ receives the exact bytes. JS uses a streaming UTF-8 decoder. Both hold any partial code point until its remaining bytes arrive. Each cut has three comparisons.
+There are 10,830 byte offsets, including the start and end of every input. Each cut starts a fresh stream. C++ receives the exact bytes. JS uses a streaming UTF-8 decoder. Both hold any partial code point until its remaining bytes arrive. Each cut has three comparisons.
 
 1. Compare the C++ prefix with the JS streaming prefix.
 2. Push the remaining bytes into C++ and end the stream. Compare with the JS batch parse.
 3. Finish the JS stream. Compare with the same JS batch parse.
+
+The new cases cover a UTF-8 byte order mark (BOM), numeric overflow, underflow and incomplete exponents. A prefix containing only the BOM is incomplete. A literal such as `1e-400` evaluates to zero. The value of `1e309` is positive infinity. A numeric prop accepts it. A string prop reports `type-mismatch`. A cut after `1e-` produces NaN.
+
+The public JSON API writes non-finite numbers as null. The oracle reads the evaluated snapshot before JSON conversion. Both adapters encode NaN, Infinity and -Infinity as strings with a leading NUL. They double a leading NUL in ordinary strings. This keeps all three numbers distinct from null and from user text.
 
 The first two checks compare the two implementations. The third checks the reference against itself. The oracle compares evaluated roots, errors, unresolved names, orphans, incomplete flags and state. It drops renderer keys from components. It sorts errors by code and statement ID and keeps duplicates. It compares unresolved names and orphans as sets. It preserves array order. The report lists every difference with the input, cut, check and both values. Any mismatch fails the command.
 
@@ -93,4 +98,10 @@ These are single runs on the development host. Read once per frame when several 
 
 ## Limits
 
-The results apply to the tested corpus. The core uses synchronous tool responses registered by name. It has no network transport, timer refresh or asynchronous cancellation. The supplied custom function is Upper with ASCII case conversion. Sort approximates locale ordering. The field validator supports simple URL checks and a subset of regular expressions. It supports character classes, anchors and repetition. It lacks groups, alternatives and lookaround. The parser and evaluator bound nesting and evaluation work. Very deep or large programs can return partial results. The tests do not measure renderer performance or prove full JavaScript compatibility.
+The results apply to the tested corpus. The core uses synchronous tool responses registered by name. It has no network transport, timer refresh or asynchronous cancellation. The supplied custom function is Upper with ASCII case conversion. Sort approximates locale ordering. The field validator supports simple URL checks and a subset of regular expressions. It supports character classes, anchors and repetition. It lacks groups, alternatives and lookaround. The tests do not measure renderer performance or prove full JavaScript compatibility.
+
+### Nesting limits
+
+The parser limits expression depth to 96. It discards an expression above that limit and reports `parse-failed` on its statement. Evaluation and query dependency traversal each allow 128 active levels. A depth violation reports `runtime-error`. The evaluator also has a work budget of 100,000 expression visits. Large programs can return partial results.
+
+These limits protect the host thread's stack. They differ from the JS package. With 300 pairs of parentheses around `1` in a state declaration, JS produces 1. C++ produces null and a diagnostic. With 300 nested arrays, JS can report unresolved references in the inner expression while it streams. C++ stops before reaching that expression. The `stream` CTest checks these diagnostics and a long reference chain. These depth-limit tests are outside the differential corpus.
