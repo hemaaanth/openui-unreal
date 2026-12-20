@@ -1,0 +1,3 @@
+$name = "Maya Chen"
+$watch = "day"
+root = Stack([Form("handoff", Buttons([Button("Draft", @ToAssistant("Draft the handoff."))]), [FormControl("Contact", Input("contact", "Full name", "text", null, $name)), FormControl("Watch", Select("watch", [SelectItem("day", "Day watch"), SelectItem("night", "Night watch")], null, null, $watch))])])
