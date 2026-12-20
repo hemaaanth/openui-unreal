@@ -1,0 +1,16 @@
+build/
+build-*/
+out/
+node_modules/
+*.o
+*.obj
+.DS_Store
+.vscode/
+.idea/
+# Unreal
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.sln
+*.xcworkspace
