@@ -31,12 +31,34 @@ private_nvidia() {
             "$url" -o "$output/nvidia.run" || return 1
         progress extract "$output/nvidia-extract.log" run_ue sh "$output/nvidia.run" \
             --tmpdir "$output" --extract-only --target "$dir" || return 1
-        run_ue ln -sf "libGLX_nvidia.so.$version" "$dir/libGLX_nvidia.so.0" || return 1
-        run_ue ln -sf "libEGL_nvidia.so.$version" "$dir/libEGL_nvidia.so.0" || return 1
-        run_ue ln -sf "libnvidia-allocator.so.$version" "$dir/libnvidia-allocator.so.1" || return 1
-        run_ue ln -sf "libnvidia-gpucomp.so.$version" "$dir/libnvidia-gpucomp.so.1" || return 1
     fi
-    probe_icd nvidia "$dir/nvidia_icd.json" "$dir"
+    local stem suffix api icd
+    for stem in EGL_nvidia GLX_nvidia nvidia-{allocator,glcore,glvkspirv,gpucomp,tls,glsi,eglcore,rtcore}; do
+        for suffix in "" .0 .1; do
+            run_ue ln -sf "lib$stem.so.$version" "$dir/lib$stem.so$suffix" || return 1
+        done
+    done
+    run_ue id
+    ls -l /dev/nvidia* || :
+    run_ue nvidia-smi -L || :
+    for api in EGL GLX; do
+        icd="$dir/openui-$api.json"
+        echo "OPENUI_PROBE $api"
+        run_ue python3 - "$dir" "$api" <<'PYTHON' || return 1
+import json, pathlib, sys
+root, api = pathlib.Path(sys.argv[1]), sys.argv[2]
+config = json.loads((root / "nvidia_icd.json").read_text())
+config["ICD"]["library_path"] = str(root / f"lib{api}_nvidia.so.0")
+(root / f"openui-{api}.json").write_text(json.dumps(config))
+PYTHON
+        probe_icd nvidia "$icd" "$dir" || :
+        if command -v strace >/dev/null; then
+            run_ue env VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" LD_LIBRARY_PATH="$dir:$base_ld" \
+                strace -f -e trace=file -o "$dir/$api.trace" vulkaninfo --summary >/dev/null 2>&1 || :
+            grep -E '/dev/nvidia|libnvidia-.*so.* = [0-9]|EACCES|EPERM' "$dir/$api.trace" | tail -18 || :
+        fi
+    done
+    return 1
 }
 if [[ ${OPENUI_FORCE_MESA:-0} != 1 ]]; then
     system_nvidia

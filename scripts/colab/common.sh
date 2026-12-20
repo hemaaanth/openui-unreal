@@ -39,3 +39,14 @@ progress() {
     wait "$pid" || status=$?
     return "$status"
 }
+
+# Use the exact configuration that passed vulkaninfo. Do not execute the file.
+use_gpu() {
+    local -a selection
+    mapfile -t selection < "$output/gpu.txt"
+    gpu=${selection[0]}
+    export VK_DRIVER_FILES=${selection[1]} VK_ICD_FILENAMES=${selection[1]}
+    export LD_LIBRARY_PATH="${selection[2]:+${selection[2]}:}${LD_LIBRARY_PATH:-}"
+    unset DISPLAY WAYLAND_DISPLAY
+    echo "OPENUI_GPU_PATH $gpu"
+}
