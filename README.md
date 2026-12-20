@@ -12,7 +12,7 @@ Both renderers read the same streamed OpenUI Lang text and use the same core.
 | Part | State | Proof |
 | --- | --- | --- |
 | C++20 core | 71 of 71 spec fixtures pass (59 Level 1, 12 Level 2) | [docs/conformance.md](docs/conformance.md), CI |
-| Differential oracle | 31,560 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
+| Differential oracle | 32,490 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
 | Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50687680780) |
 | Unreal 5.9 plugin and 3D room | Source in `unreal/`. **Not yet compiled against UE 5.9.** Build, test and capture results are pending; see [docs/unreal.md](docs/unreal.md) | [docs/claims-ledger.md](docs/claims-ledger.md) |
 
@@ -45,7 +45,7 @@ See [examples/terminal/README.md](examples/terminal/README.md).
 - Push bytes with `oui_session_push`. Cut the stream anywhere, including inside a UTF-8 character.
 - Read the tree with `oui_session_snapshot_json`, or read keyed patches (`upsert`, `remove`, `root`) with `oui_session_patches_json`.
 - Send input back with `oui_session_click` and `oui_session_type`. Read host events with `oui_session_drain_events_json`.
-- It builds with GCC, Clang, AppleClang and MSVC, also with `-fno-exceptions -fno-rtti`. It includes no Unreal header.
+- It builds with GCC, Clang, AppleClang and MSVC. CI treats core warnings as errors. CI also runs the 71 fixtures with `-fno-exceptions -fno-rtti` on Linux. It includes no Unreal header.
 
 ### Conformance
 
@@ -63,15 +63,15 @@ The fixtures in `spec/fixtures/1.0` are byte-identical to [`thesysdev/openui` at
 tools/oracle/run.sh
 ```
 
-Expected line: `oracle: inputs 84 comparisons 31560 mismatches 0`.
+Expected line: `oracle: inputs 90 comparisons 32490 mismatches 0`.
 
-The oracle cuts each of 84 inputs at every byte offset (10,520 cuts). Each cut makes three comparisons:
+The oracle cuts each of 90 inputs at every byte offset (10,830 cuts). Each cut makes three comparisons:
 
 1. The C++ result for the prefix against the official JS streaming parser for the same prefix.
 2. The C++ result after the rest of the bytes against the JS batch parse.
 3. The JS streaming result after the rest of the bytes against the JS batch parse.
 
-So 21,040 comparisons are C++ against JS. The other 10,520 check the reference against itself. Before comparing, the oracle drops renderer keys, sorts errors by code and statement ID, and treats unresolved names and orphans as sets. Details and limits are in [docs/conformance.md](docs/conformance.md).
+So 21,660 comparisons are C++ against JS. The other 10,830 check the reference against itself. The result covers this corpus only. It does not prove a match on every possible input. The oracle compares error code and statement ID, not full error objects. It does not cover `merge` or interactions; the Level 2 fixtures cover interactions. Before comparing, the oracle drops renderer keys, sorts errors by code and statement ID, and treats unresolved names and orphans as sets. Details and limits are in [docs/conformance.md](docs/conformance.md).
 
 ## Unreal Engine 5.9
 
