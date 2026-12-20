@@ -83,6 +83,57 @@ void check(std::string_view library) {
   std::cout << "session: keys, UTF-8, patches, merge, reset, state and events "
                "passed\n";
 }
+void checkBoundaries(std::string_view library) {
+  Session s(library);
+  s.push("\xef\xbb\xbf");
+  expect(parse_json(s.snapshot())["incomplete"].truth(), "BOM-only prefix");
+  s.push("root = Stack([Metric(\"x\",1e-400),Text(1e309),Metric(\"y\",-1e309),"
+         "Text(\"value=\"+1e309)])\n$v = 1e-400\n$n = 1e");
+  s.end();
+  bool ok = false;
+  auto snap = parse_json(s.snapshot(), &ok);
+  auto &children = snap["root"]["props"]["children"];
+  expect(ok && children.items.size() == 3 &&
+             children.at(0)["props"]["value"] == Json(0.0) &&
+             snap["state"]["$v"] == Json(0.0),
+         "underflow");
+  expect(snap["errors"].items.size() == 1 &&
+             snap["errors"].at(0)["code"].is("type-mismatch") &&
+             children.at(1)["props"].has("value") &&
+             children.at(1)["props"]["value"].nil() &&
+             children.at(2)["props"]["text"].is("value=Infinity") &&
+             snap["state"].has("$n") && snap["state"]["$n"].nil(),
+         "non-finite public JSON");
+  s.reset();
+  std::string deep = "$x = ";
+  deep.append(300, '(').append("1").append(300, ')');
+  deep.append("\nroot = Stack(")
+      .append(300, '[')
+      .append("Text(\"x\")")
+      .append(300, ']')
+      .append(")");
+  s.push(deep);
+  s.end();
+  auto errors = parse_json(s.snapshot())["errors"];
+  expect(errors.at(0)["code"].is("parse-failed") &&
+             errors.at(0)["statementId"].is("$x") &&
+             errors.at(1)["code"].is("parse-failed") &&
+             errors.at(1)["statementId"].is("root"),
+         "parser depth diagnostics");
+  s.reset();
+  std::string refs = "root = Stack([Text(a0)])\n";
+  for (int i = 0; i < 140; ++i)
+    refs.append("a")
+        .append(std::to_string(i))
+        .append(" = a")
+        .append(std::to_string(i + 1))
+        .append("\n");
+  s.push(refs);
+  s.end();
+  expect(parse_json(s.snapshot())["errors"].at(0)["code"].is("runtime-error"),
+         "evaluation depth diagnostic");
+  std::cout << "boundaries: BOM, numbers and depth diagnostics passed\n";
+}
 void bench(std::string_view library) {
   std::string source = "root = Stack([";
   for (int i = 0; i < 20; ++i)
@@ -123,6 +174,8 @@ int main(int argc, char **argv) {
   std::string lib(std::istreambuf_iterator<char>(file), {});
   if (argc == 3 && argv[2] == "--bench"sv)
     bench(lib);
-  else
+  else {
     check(lib);
+    checkBoundaries(lib);
+  }
 }

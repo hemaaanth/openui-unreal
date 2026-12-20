@@ -2,9 +2,12 @@
 #include <map>
 #include <memory>
 #include <openui/json.hpp>
+#include <openui/openui.h>
 #include <set>
 
 namespace oui {
+// The normal JSON representation maps non-finite numbers to null.
+const V &snapshotValue(oui_session *);
 struct Expr {
   enum Kind {
     Literal,
@@ -34,6 +37,7 @@ V function(View, const V &);
 struct Statement {
   string id, raw;
   Expr expr;
+  bool depthExceeded = false;
   bool state() const { return id.starts_with('$') && !expr.reserved(); }
 };
 using Stmt = std::shared_ptr<const Statement>;

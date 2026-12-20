@@ -1,4 +1,6 @@
 #include "language.hpp"
+#include <charconv>
+#include <limits>
 namespace oui {
 bool builtin(View name) {
   for (auto s :
@@ -127,6 +129,44 @@ struct Token {
   string text;
   V value;
 };
+// The lexer can emit a partially streamed exponent. JS keeps the token
+// numeric even when its value is NaN or outside the finite double range.
+double literalNumber(View token) {
+  double value = 0;
+  auto end = token.data() + token.size();
+  auto parsed = std::from_chars(token.data(), end, value);
+  if (parsed.ptr != end || parsed.ec == std::errc::invalid_argument)
+    return std::numeric_limits<double>::quiet_NaN();
+  if (parsed.ec != std::errc::result_out_of_range)
+    return value;
+
+  // from_chars reports both underflow and overflow with the same code.
+  // Compare the first nonzero digit to the shifted decimal point. The
+  // exponent sign alone is ambiguous for a long significand.
+  bool negative = token.starts_with('-');
+  if (negative)
+    token.remove_prefix(1);
+  auto e = token.find_first_of("eE");
+  auto digits = token.substr(0, e);
+  auto first = digits.find_first_of("123456789");
+  auto point = digits.find('.');
+  if (point == View::npos)
+    point = digits.size();
+  double exponent = 0;
+  if (e != View::npos) {
+    auto exp = token.substr(e + 1);
+    if (exp.starts_with('+'))
+      exp.remove_prefix(1);
+    auto r = std::from_chars(exp.data(), end, exponent);
+    if (r.ec == std::errc::result_out_of_range)
+      exponent = exp.starts_with('-') ? -std::numeric_limits<double>::infinity()
+                                      : std::numeric_limits<double>::infinity();
+  }
+  bool overflow =
+      first != View::npos && double(point) + exponent > double(first);
+  value = overflow ? std::numeric_limits<double>::infinity() : 0.0;
+  return negative ? -value : value;
+}
 vector<Token> lex(View s) {
   vector<Token> ts;
   for (size_t i = 0; i < s.size();) {
@@ -190,7 +230,8 @@ vector<Token> lex(View s) {
         while (i < s.size() && digit(s[i]))
           ++i;
       }
-      ts.push_back({Token::Literal, {}, parseJson(s.substr(start, i - start))});
+      ts.push_back(
+          {Token::Literal, {}, literalNumber(s.substr(start, i - start))});
       continue;
     }
     if (View("()[]{}:,=<>!?&|.-+*/%").find(c) == View::npos)
@@ -230,6 +271,14 @@ int precedence(View p) {
 struct ExpressionParser {
   vector<Token> tokens;
   size_t pos = 2;
+  bool depthExceeded = false;
+  bool overLimit(int depth) {
+    if (depth <= 96)
+      return false;
+    depthExceeded = true;
+    pos = tokens.size();
+    return true;
+  }
   View peek() const {
     return pos < tokens.size() ? View(tokens[pos].text) : View{};
   }
@@ -252,10 +301,8 @@ struct ExpressionParser {
                : "?";
   }
   Expr parse(int minPrec = 0, int depth = 0) {
-    if (pos >= tokens.size() || depth > 96) {
-      pos = tokens.size();
+    if (pos >= tokens.size() || overLimit(depth))
       return Expr();
-    }
     auto &t = tokens[pos++];
     Expr x;
     if (t.kind == Token::Literal)
@@ -296,10 +343,8 @@ struct ExpressionParser {
     } else if (t.kind != Token::Punct)
       x = Expr(Expr::Ref, t.text);
     while (precedence(peek()) > minPrec) {
-      if (++depth > 96) {
-        pos = tokens.size();
+      if (overLimit(++depth))
         break;
-      }
       auto op = tokens[pos++].text;
       Expr next(Expr::Operator, op);
       next.args.push_back(std::move(x));
@@ -328,8 +373,12 @@ Stmt statement(View line) {
   auto &t = p.tokens[0];
   if (t.kind != Token::Id && t.kind != Token::Type && t.kind != Token::Dollar)
     return {};
+  auto expr = p.parse();
+  // Discard the partial expression to avoid executing a truncated action.
+  if (p.depthExceeded)
+    expr = Expr();
   return std::make_shared<Statement>(
-      Statement{t.text, string(line), p.parse()});
+      Statement{t.text, string(line), std::move(expr), p.depthExceeded});
 }
 } // namespace
 void Program::put(Stmt s) {
@@ -429,7 +478,7 @@ string merge(View current, View patch) {
     return string(current);
   bool initial = p.order.empty();
   for (auto &stmt : q.order) {
-    if (!initial && stmt->expr.kind == Expr::Literal &&
+    if (!initial && !stmt->depthExceeded && stmt->expr.kind == Expr::Literal &&
         stmt->expr.value.nil()) {
       auto &prev = p.symbols[stmt->id];
       std::erase(p.order, prev);

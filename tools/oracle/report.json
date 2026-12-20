@@ -1,6 +1,6 @@
 {
   "version": "1.3.0",
-  "comparisons": 31560,
+  "comparisons": 32490,
   "mismatches": 0,
   "inputs": [
     {
@@ -505,6 +505,42 @@
       "id": "math",
       "bytes": 110,
       "cuts": 111,
+      "mismatches": 0
+    },
+    {
+      "id": "bom",
+      "bytes": 30,
+      "cuts": 31,
+      "mismatches": 0
+    },
+    {
+      "id": "underflow-metric",
+      "bytes": 35,
+      "cuts": 36,
+      "mismatches": 0
+    },
+    {
+      "id": "overflow-text",
+      "bytes": 27,
+      "cuts": 28,
+      "mismatches": 0
+    },
+    {
+      "id": "underflow-state",
+      "bytes": 11,
+      "cuts": 12,
+      "mismatches": 0
+    },
+    {
+      "id": "overflow-state",
+      "bytes": 72,
+      "cuts": 73,
+      "mismatches": 0
+    },
+    {
+      "id": "number-boundaries",
+      "bytes": 129,
+      "cuts": 130,
       "mismatches": 0
     }
   ],

@@ -42,7 +42,7 @@ struct Value {
   bool nil() const { return kind == Null; }
   bool truth() const {
     return kind == String ? !str.empty()
-                          : kind == Array || kind == Object || num != 0;
+                          : kind == Array || kind == Object || (num != 0 && !std::isnan(num));
   }
   bool is(View s) const { return kind == String && str == s; }
   size_t find(View k) const {
