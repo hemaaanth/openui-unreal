@@ -48,6 +48,7 @@ public:
     float ScrollOffset() const;
     float ScrollLimit() const;
     void ScrollTo(float Offset);
+    virtual bool SupportsKeyboardFocus() const override { return true; }
     virtual FReply OnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
 
 private:

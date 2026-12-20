@@ -24,6 +24,10 @@ struct Evaluator {
   V errors = arr(), unresolved = arr(), orphans = arr(), state = obj(),
     names = arr();
   string current;
+  bool initializing = false;
+  V *reads = nullptr;
+  size_t missing = 0;
+  std::set<std::pair<string, bool>> validated;
   std::set<string> reached, active;
   std::map<string, size_t> used;
   std::map<string, V> locals;
@@ -126,6 +130,7 @@ struct Evaluator {
       return locals[id];
     auto found = p.symbols.find(id);
     if (found == p.symbols.end() || active.count(id)) {
+      ++missing;
       if (!unresolved.contains(id))
         unresolved.add(id);
       return expression ? dynamic({}) : V{};
@@ -137,15 +142,28 @@ struct Evaluator {
     current = id;
     V v;
     if (x.reserved()) {
-      if (results.has(id))
+      if (reads && x.name == "Query" && !reads->contains(id))
+        reads->add(id);
+      auto *saved = reads;
+      reads = nullptr;
+      if (initializing)
+        v = {};
+      else if (results.has(id))
         v = results[id];
       else if (x.name == "Mutation")
         v = obj({{"status", "idle"}, {"data", {}}, {"error", {}}});
       else if (x.args.size() > 2)
         v = eval(x.args[2], id, true);
+      reads = saved;
       v.dynamic = true;
-    } else
+    } else {
+      // A shared statement can render in several positions. Validate it once
+      // per mode unless it depends on an unresolved or cyclic reference.
+      auto start = errors.items.size(), before = missing;
       v = eval(x, id, expression);
+      if (before == missing && !validated.emplace(id, expression).second)
+        errors.items.resize(start);
+    }
     current = old;
     active.erase(id);
     return v;
@@ -267,10 +285,16 @@ struct Evaluator {
       }
       if (invalid)
         return customAction ? plan(arr()) : dynamic({});
+      if (initializing)
+        return dynamic({});
       if (customFunction)
         return dynamic(name == "Upper" ? function(name, args) : V());
       args.items.resize(props.keys.size());
     }
+    if (initializing &&
+        (name == "Action" || name == "Set" || name == "Reset" ||
+         name == "Run" || name == "ToAssistant" || name == "OpenUrl"))
+      return dynamic({});
     V steps = arr();
     if (name == "Action") {
       if (args.at(0).kind == V::Array)
@@ -369,6 +393,24 @@ struct Evaluator {
     for (auto &a : x.args)
       declare(a, partial);
   }
+  void visitQuery(const string &id, std::set<string> &done,
+                  vector<string> &stack) {
+    if (stack.size() >= 128)
+      return;
+    stack.push_back(id);
+    for (auto &dep : requests[id]["waitFor"].items) {
+      auto start = std::find(stack.begin(), stack.end(), dep.str);
+      if (start != stack.end()) {
+        current = *std::min_element(start, stack.end(), [&](auto &a, auto &b) {
+          return requests.find(a) < requests.find(b);
+        });
+        error("query-cycle", "Query");
+      } else if (!done.count(dep.str))
+        visitQuery(dep.str, done, stack);
+    }
+    stack.pop_back();
+    done.insert(id);
+  }
   V run() {
     string entry;
     for (auto &stmt : p.order) {
@@ -378,27 +420,38 @@ struct Evaluator {
         entry = stmt->id;
     }
     current = entry;
+    initializing = true;
     for (auto &s : p.order)
       if (s->state()) {
         auto initial = eval(s->expr, s->id);
-        state.set(s->id, edits.has(s->id) ? edits[s->id] : initial);
+        state.set(s->id, initial);
       }
     for (auto &s : p.order)
       declare(s->expr, s == p.pending ? p.partialState : "");
+    initializing = false;
     for (auto &k : edits.keys)
       state.set(k, edits[k]);
     for (auto &s : p.order)
       if (s->expr.reserved()) {
         current = s->id;
         auto &x = s->expr;
-        V args = arr();
-        for (auto &arg : x.args)
+        V args = arr(), deps = arr();
+        for (auto &arg : x.args) {
+          reads = args.items.size() < 2 && x.name == "Query" ? &deps : nullptr;
           args.add(eval(arg, current, true));
+        }
+        reads = nullptr;
         requests.set(current,
                      obj({{"tool", args.at(0)},
                           {"args", args.at(1).nil() ? obj() : args.at(1)},
-                          {"mutation", x.name == "Mutation"}}));
+                          {"mutation", x.name == "Mutation"},
+                          {"waitFor", deps}}));
       }
+    std::set<string> done;
+    vector<string> stack;
+    for (auto &id : requests.keys)
+      if (!done.count(id))
+        visitQuery(id, done, stack);
     current = entry;
     V root;
     size_t before = components;

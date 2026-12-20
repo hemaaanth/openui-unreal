@@ -29,8 +29,8 @@ struct Expr {
 };
 bool builtin(View name);
 size_t utf16Length(View);
-V operation(View, const V&, const V&);
-V function(View, const V&);
+V operation(View, const V &, const V &);
+V function(View, const V &);
 struct Statement {
   string id, raw;
   Expr expr;
