@@ -7,3 +7,16 @@ if(MSVC)
 else()
   target_compile_options(openui_core PRIVATE -Wall -Wextra)
 endif()
+
+if(OPENUI_BUILD_TESTS)
+  add_executable(openui-conformance tests/conformance.cpp)
+  target_link_libraries(openui-conformance PRIVATE openui::core)
+  add_test(NAME conformance COMMAND openui-conformance "${CMAKE_CURRENT_SOURCE_DIR}/../spec/fixtures/1.0")
+
+  add_executable(openui-dump EXCLUDE_FROM_ALL ../tools/oracle/dump.cpp)
+  target_link_libraries(openui-dump PRIVATE openui::core)
+
+  add_executable(openui-stream tests/stream.cpp)
+  target_link_libraries(openui-stream PRIVATE openui::core)
+  add_test(NAME stream COMMAND openui-stream "${CMAKE_CURRENT_SOURCE_DIR}/../spec/fixtures/1.0/library.json")
+endif()

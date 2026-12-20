@@ -30,7 +30,7 @@ bool V::operator==(const V &other) const {
   if (kind != Object)
     return items == other.items;
   for (size_t i = 0; i < keys.size(); ++i)
-    if (!other.has(keys[i]) || items[i] != other[keys[i]])
+    if (!other.has(keys[i]) || !items[i].operator==(other[keys[i]]))
       return false;
   return true;
 }

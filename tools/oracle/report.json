@@ -1,0 +1,512 @@
+{
+  "version": "1.3.0",
+  "comparisons": 31560,
+  "mismatches": 0,
+  "inputs": [
+    {
+      "id": "spec/fixtures/1.0/actions/001-several-actions/input.oui",
+      "bytes": 159,
+      "cuts": 160,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/002-one-action/input.oui",
+      "bytes": 201,
+      "cuts": 202,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/003-event-context-any-value/input.oui",
+      "bytes": 180,
+      "cuts": 181,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/004-event-form-state-per-action/input.oui",
+      "bytes": 109,
+      "cuts": 110,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/006-query-rerun-on-state/input.oui",
+      "bytes": 187,
+      "cuts": 188,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/007-mutation-run/input.oui",
+      "bytes": 170,
+      "cuts": 171,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/008-tool-not-found-stops-plan/input.oui",
+      "bytes": 170,
+      "cuts": 171,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/009-custom-action/input.oui",
+      "bytes": 226,
+      "cuts": 227,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/010-one-action-by-reference/input.oui",
+      "bytes": 183,
+      "cuts": 184,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/actions/011-action-list-is-data/input.oui",
+      "bytes": 103,
+      "cuts": 104,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/001-replace-and-add/input.oui",
+      "bytes": 49,
+      "cuts": 50,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/001-replace-and-add/patch.oui",
+      "bytes": 53,
+      "cuts": 54,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/001-replace-and-add/merged",
+      "bytes": 66,
+      "cuts": 67,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/002-delete-and-gc/input.oui",
+      "bytes": 73,
+      "cuts": 74,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/002-delete-and-gc/patch.oui",
+      "bytes": 27,
+      "cuts": 28,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/002-delete-and-gc/merged",
+      "bytes": 38,
+      "cuts": 39,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/003-state-delete/input.oui",
+      "bytes": 39,
+      "cuts": 40,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/003-state-delete/patch.oui",
+      "bytes": 10,
+      "cuts": 11,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/003-state-delete/merged",
+      "bytes": 31,
+      "cuts": 32,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/005-fenced-patch/input.oui",
+      "bytes": 49,
+      "cuts": 50,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/005-fenced-patch/patch.oui",
+      "bytes": 104,
+      "cuts": 105,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/005-fenced-patch/merged",
+      "bytes": 49,
+      "cuts": 50,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/006-no-root-statement-no-gc/input.oui",
+      "bytes": 46,
+      "cuts": 47,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/006-no-root-statement-no-gc/patch.oui",
+      "bytes": 15,
+      "cuts": 16,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/editing/006-no-root-statement-no-gc/merged",
+      "bytes": 46,
+      "cuts": 47,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/001-root-statement/input.oui",
+      "bytes": 33,
+      "cuts": 34,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/002-first-calls-root-component/input.oui",
+      "bytes": 45,
+      "cuts": 46,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/003-root-component-later/input.oui",
+      "bytes": 45,
+      "cuts": 46,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/004-root-not-a-component/input.oui",
+      "bytes": 15,
+      "cuts": 16,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/005-first-is-state-declaration/input.oui",
+      "bytes": 37,
+      "cuts": 38,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/006-ternary-root-multiline/input.oui",
+      "bytes": 104,
+      "cuts": 105,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/entry/007-no-root-component-call/input.oui",
+      "bytes": 23,
+      "cuts": 24,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/001-unknown-component-dropped/input.oui",
+      "bytes": 55,
+      "cuts": 56,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/002-unknown-function-null/input.oui",
+      "bytes": 71,
+      "cuts": 72,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/003-no-root-unresolved-root/input.oui",
+      "bytes": 39,
+      "cuts": 40,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/005-shape-missing-required-metric/input.oui",
+      "bytes": 59,
+      "cuts": 60,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/006-null-required-dropped/input.oui",
+      "bytes": 48,
+      "cuts": 49,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/007-type-mismatch-enum/input.oui",
+      "bytes": 41,
+      "cuts": 42,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/008-type-mismatch-bare-list/input.oui",
+      "bytes": 49,
+      "cuts": 50,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/009-excess-args-dropped/input.oui",
+      "bytes": 49,
+      "cuts": 50,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/010-inline-reserved-array/input.oui",
+      "bytes": 56,
+      "cuts": 57,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/012-validate-array-elements/input.oui",
+      "bytes": 51,
+      "cuts": 52,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/013-validate-component-slot-data/input.oui",
+      "bytes": 88,
+      "cuts": 89,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/errors/014-function-literal-args/input.oui",
+      "bytes": 108,
+      "cuts": 109,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/001-kind-classify/input.oui",
+      "bytes": 241,
+      "cuts": 242,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/003-ref-cycle/input.oui",
+      "bytes": 56,
+      "cuts": 57,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/004-duplicate-later-wins/input.oui",
+      "bytes": 55,
+      "cuts": 56,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/005-op-coerce-values/input.oui",
+      "bytes": 233,
+      "cuts": 234,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/006-member-pluck-and-null/input.oui",
+      "bytes": 247,
+      "cuts": 248,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/008-builtin-sort-locale/input.oui",
+      "bytes": 263,
+      "cuts": 264,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/010-function-registered/input.oui",
+      "bytes": 62,
+      "cuts": 63,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/011-function-null-required-arg/input.oui",
+      "bytes": 139,
+      "cuts": 140,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/evaluation/012-kind-query-dollar-name/input.oui",
+      "bytes": 95,
+      "cuts": 96,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/003-fence-multiple-joined/input.oui",
+      "bytes": 143,
+      "cuts": 144,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/004-comment-strip/input.oui",
+      "bytes": 166,
+      "cuts": 167,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/005-lex-escapes/input.oui",
+      "bytes": 88,
+      "cuts": 89,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/006-lex-minus-and-skip/input.oui",
+      "bytes": 63,
+      "cuts": 64,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/008-expr-precedence-and-keys/input.oui",
+      "bytes": 232,
+      "cuts": 233,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/009-member-digits-field/input.oui",
+      "bytes": 98,
+      "cuts": 99,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/grammar/010-roundtrip-tree/input.oui",
+      "bytes": 129,
+      "cuts": 130,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/state/001-store-auto-declare/input.oui",
+      "bytes": 72,
+      "cuts": 73,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/state/002-binding-two-way/input.oui",
+      "bytes": 108,
+      "cuts": 109,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/state/003-form-scope/input.oui",
+      "bytes": 133,
+      "cuts": 134,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/state/004-form-page-level/input.oui",
+      "bytes": 110,
+      "cuts": 111,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/streaming/001-worked-example/chunks.json",
+      "bytes": 249,
+      "cuts": 250,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/streaming/003-multiline-ternary-across-chunks/chunks.json",
+      "bytes": 64,
+      "cuts": 65,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/streaming/005-fence-arrives-late/chunks.json",
+      "bytes": 59,
+      "cuts": 60,
+      "mismatches": 0
+    },
+    {
+      "id": "spec/fixtures/1.0/streaming/006-truncated-string-escape/chunks.json",
+      "bytes": 30,
+      "cuts": 31,
+      "mismatches": 0
+    },
+    {
+      "id": "examples/shared/streams/form.oui",
+      "bytes": 338,
+      "cuts": 339,
+      "mismatches": 0
+    },
+    {
+      "id": "examples/shared/streams/hero.oui",
+      "bytes": 2470,
+      "cuts": 2471,
+      "mismatches": 0
+    },
+    {
+      "id": "examples/shared/streams/recovery.oui",
+      "bytes": 161,
+      "cuts": 162,
+      "mismatches": 0
+    },
+    {
+      "id": "examples/shared/streams/table.oui",
+      "bytes": 167,
+      "cuts": 168,
+      "mismatches": 0
+    },
+    {
+      "id": "escapes",
+      "bytes": 58,
+      "cuts": 59,
+      "mismatches": 0
+    },
+    {
+      "id": "utf8",
+      "bytes": 51,
+      "cuts": 52,
+      "mismatches": 0
+    },
+    {
+      "id": "unterminated",
+      "bytes": 29,
+      "cuts": 30,
+      "mismatches": 0
+    },
+    {
+      "id": "fence",
+      "bytes": 53,
+      "cuts": 54,
+      "mismatches": 0
+    },
+    {
+      "id": "comment",
+      "bytes": 60,
+      "cuts": 61,
+      "mismatches": 0
+    },
+    {
+      "id": "crlf",
+      "bytes": 72,
+      "cuts": 73,
+      "mismatches": 0
+    },
+    {
+      "id": "surrogates",
+      "bytes": 36,
+      "cuts": 37,
+      "mismatches": 0
+    },
+    {
+      "id": "each",
+      "bytes": 80,
+      "cuts": 81,
+      "mismatches": 0
+    },
+    {
+      "id": "query-cycle",
+      "bytes": 101,
+      "cuts": 102,
+      "mismatches": 0
+    },
+    {
+      "id": "defaults",
+      "bytes": 84,
+      "cuts": 85,
+      "mismatches": 0
+    },
+    {
+      "id": "shared",
+      "bytes": 32,
+      "cuts": 33,
+      "mismatches": 0
+    },
+    {
+      "id": "math",
+      "bytes": 110,
+      "cuts": 111,
+      "mismatches": 0
+    }
+  ],
+  "differences": []
+}
