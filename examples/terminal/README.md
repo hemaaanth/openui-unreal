@@ -31,6 +31,15 @@ Redirected output is plain by default. Use `--plain` to get plain frames in
 a terminal too. A line containing `--- frame ---` marks each new frame.
 Use `--width N` to set the line width. Redirected output defaults to 80 columns.
 
+## Recording
+
+The [asciinema recording](media/hero.cast) shows the hero at its default replay
+speed. Play it from the repository root.
+
+```sh
+asciinema play examples/terminal/media/hero.cast
+```
+
 ## Tests
 
 ```sh

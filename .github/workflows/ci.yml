@@ -41,7 +41,7 @@ jobs:
             "Configure + build + demo: $seconds s" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
           }
       - name: CTest
-        run: ctest --preset ci --no-tests=error
+        run: ctest --preset ci --no-tests=error --verbose
 
   oracle:
     name: JS checks and differential oracle
@@ -89,4 +89,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: cmake --preset ci
       - run: cmake --build --preset ci --parallel 2
-      - run: ctest --preset ci --no-tests=error
+      - run: ctest --preset ci --no-tests=error --verbose
