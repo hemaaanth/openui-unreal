@@ -1,0 +1,1 @@
+root = Stack([Table([Col("Berth", ["North 2", "East 1", "Outer 4"]), Col("Vessel", ["Northstar", "Juniper", "Cedar Bay"]), Col("ETA", ["06:10", "06:40", "10:30"])])])

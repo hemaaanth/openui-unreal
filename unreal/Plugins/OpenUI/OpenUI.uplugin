@@ -1,0 +1,14 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1",
+  "FriendlyName": "OpenUI",
+  "Description": "Render streamed OpenUI Lang with native Slate and UMG.",
+  "Category": "User Interface",
+  "CanContainContent": false,
+  "Modules": [
+    { "Name": "OpenUIRuntime", "Type": "Runtime", "LoadingPhase": "Default" },
+    { "Name": "OpenUIEditor", "Type": "EditorNoCommandlet", "LoadingPhase": "PostEngineInit" },
+    { "Name": "OpenUITests", "Type": "DeveloperTool", "LoadingPhase": "PostEngineInit" }
+  ]
+}
