@@ -1,0 +1,96 @@
+# OpenUI Lang conformance
+
+The C++ core passed **71 of 71** fixture checks. The streaming oracle found **0 mismatches in 31,560 comparisons**. These results cover the inputs listed in the [report](../tools/oracle/report.json).
+
+## Build and test
+
+Run from the repository root. The core needs CMake 3.20 or later and C++20. Only the oracle needs Node and npm.
+
+```sh
+cmake --version
+g++ --version
+clang++ --version
+for cxx in g++ clang++; do
+  dir=build/check-$cxx
+  cmake -S . -B "$dir" -DCMAKE_BUILD_TYPE=Release -DOPENUI_BUILD_EXAMPLES=OFF -DCMAKE_CXX_COMPILER="$cxx" -DCMAKE_CXX_FLAGS="-Wall -Wextra -Werror -fno-exceptions -fno-rtti"
+  cmake --build "$dir" -j4
+  ctest --test-dir "$dir" -V
+done
+```
+
+Local runs used CMake 3.25.1, GCC 12.2.0 and Clang 14.0.6 on Linux. Both compilers built the static library and printed these lines.
+
+```text
+conformance: level1 59/59 level2 12/12 total 71/71
+session: keys, UTF-8, patches, merge, reset, state and events passed
+100% tests passed, 0 tests failed out of 2
+```
+
+[CI run 50687365416](https://github.com/hemaaanth/openui-unreal/actions/runs/50687365416) tested commit `7d7e6d1`. The build and test jobs passed on GCC 15.2.0, Clang 21.1.8, AppleClang 21.0.0.21000101, MSVC 19.44.35230.0 (Visual Studio 2022) and MSVC 19.52.37032.0. Each ran the two core tests and two terminal tests. The build log showed no compiler warnings. MSVC used `/W4`.
+
+```sh
+gh run view 50687365416 --log | grep -E 'CXX compiler identification|warning [A-Z]|warning:|conformance:|tests passed|oracle: inputs'
+```
+
+The Windows 2022 job used these commands.
+
+```powershell
+cmake --preset ci -G "Visual Studio 17 2022"
+cmake --build --preset ci --parallel 2
+ctest --preset ci --no-tests=error --verbose
+```
+
+## Fixture checks
+
+The [fixtures](../spec/fixtures/1.0/README.md) come from [OpenUI at fa0fc41](https://github.com/thesysdev/openui/tree/fa0fc4132318cb869f4bca0d3193188f71f60fd4/spec/fixtures/1.0). See [NOTICE](../NOTICE) for the MIT license. Verify the files against a source archive with these commands.
+
+```sh
+ref=$(mktemp -d)
+curl -fsSL https://codeload.github.com/thesysdev/openui/tar.gz/fa0fc4132318cb869f4bca0d3193188f71f60fd4 | tar xz -C "$ref" --strip-components=1 --wildcards '*/spec/fixtures/1.0/*'
+diff -qr "$ref/spec/fixtures/1.0" spec/fixtures/1.0
+```
+
+The directory comparison found no changes. Git keeps LF endings in this directory on Windows. Inside multiline strings, both implementations preserve CRLF. Outside strings, CR is whitespace and LF ends a line. The oracle includes an explicit CRLF case.
+
+The runner scans every case folder. It compares error counts as a multiset. An expected error without a statement ID can match any ID. It also checks the listed error object fields. It compares unresolved names and orphans as sets. It checks both chunked and joined input, statement order after editing, the tree round trip and field validation. A headless renderer mounts Form, Input and Button nodes. It replays each interaction and checks host events, state and any expected tool calls.
+
+## Differential streaming
+
+```sh
+node -v
+tools/oracle/run.sh
+npm ls --prefix tools/oracle
+node -p 'require("./tools/oracle/report.json").inputs.reduce((n,x)=>n+x.cuts,0)'
+```
+
+Node v22.24.0 used the locked `@openuidev/lang-core@1.3.0` package. The command printed `oracle: inputs 84 comparisons 31560 mismatches 0`. The JS evaluator also prints a warning for the fixture with an inline Query. The case stays in the comparison.
+
+There are 54 program files, 4 joined chunk lists, 5 raw patches, 5 merged programs, 4 shared streams and 12 additional cases. The demo streams use the demo library. Other inputs use the fixture library.
+
+There are 10,520 byte offsets, including the start and end of every input. Each cut starts a fresh stream. C++ receives the exact bytes. JS uses a streaming UTF-8 decoder. Both hold any partial code point until its remaining bytes arrive. Each cut has three comparisons.
+
+1. Compare the C++ prefix with the JS streaming prefix.
+2. Push the remaining bytes into C++ and end the stream. Compare with the JS batch parse.
+3. Finish the JS stream. Compare with the same JS batch parse.
+
+The first two checks compare the two implementations. The third checks the reference against itself. The oracle compares evaluated roots, errors, unresolved names, orphans, incomplete flags and state. It drops renderer keys from components. It sorts errors by code and statement ID and keeps duplicates. It compares unresolved names and orphans as sets. It preserves array order. The report lists every difference with the input, cut, check and both values. Any mismatch fails the command.
+
+## One-byte pushes
+
+```sh
+build/check-g++/core/openui-stream spec/fixtures/1.0/library.json --bench
+```
+
+One local GCC Release run used 20,480 bytes in 20 text nodes. Each push supplied one byte. All timings include end, the final snapshot and its JSON decode. They exclude drawing. The session buffers pushes until a read or end. It caches completed statements. A revision read evaluates pending input.
+
+| Revision reads | Elapsed time |
+| --- | ---: |
+| Only end and final snapshot | 0.299536 ms |
+| Every 256 bytes | 2.46857 ms |
+| Every byte | 538.742 ms |
+
+These are single runs on the development host. Read once per frame when several chunks arrive together.
+
+## Limits
+
+The results apply to the tested corpus. The core uses synchronous tool responses registered by name. It has no network transport, timer refresh or asynchronous cancellation. The supplied custom function is Upper with ASCII case conversion. Sort approximates locale ordering. The field validator supports simple URL checks and a subset of regular expressions. It supports character classes, anchors and repetition. It lacks groups, alternatives and lookaround. The parser and evaluator bound nesting and evaluation work. Very deep or large programs can return partial results. The tests do not measure renderer performance or prove full JavaScript compatibility.
