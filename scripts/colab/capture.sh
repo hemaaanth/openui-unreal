@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/common.sh"
 case ${1:-both} in
-    room|flat|world) modes=("$1");;
+    room|flat|world|globe) modes=("$1");;
     both) modes=(room flat);;
-    all) modes=(room flat world);;
-    *) echo "usage: $0 [room|flat|world|both|all]" >&2; exit 2;;
+    all) modes=(room flat world globe);;
+    *) echo "usage: $0 [room|flat|world|globe|both|all]" >&2; exit 2;;
 esac
 bash scripts/colab/gpu-setup.sh
 use_gpu
@@ -26,6 +26,11 @@ for mode in "${modes[@]}"; do
         count=1170
         moments=(0015-empty 0295-beacons 0405-bars 0575-wind 0695-critical 0764-dispatch 0901-flight 1011-arrival 1110-final)
     fi
+    if [[ $mode == globe ]]; then
+        extra+=(-OpenUIGlobe)
+        count=780
+        moments=(0015-atlas 0115-stations 0330-network 0410-backbone 0530-rotation 0590-east 0760-final)
+    fi
     if [[ $mode == flat ]]; then extra+=(-OpenUIFlat); fi
     progress "$mode" "$log" run_ue timeout -k 60s "${OPENUI_CAPTURE_TIMEOUT:-3h}" \
         "$editor" "$project" "${args[@]}" "${extra[@]}" "-ResX=$width" "-ResY=$height" \
@@ -34,6 +39,16 @@ for mode in "${modes[@]}"; do
     if [[ $mode == world ]]; then
         for event in 'Dispatch ' 'arrived ' 'tool_result .*distance=0 alert=resolved' 'ToAssistant '; do
             grep -qE "OPENUI_WORLD_ACTION $event" "$log" || { echo "Missing world event $event"; exit 1; }
+        done
+    fi
+    if [[ $mode == globe ]]; then
+        for event in 'SCRIPT frame=365 .*state=[$]routes value=false applied=1' \
+                     'WORLD frame=365 .*pins=8 arcs=9 visible=3 ' \
+                     'WORLD frame=430 .*pins=8 arcs=9 visible=9 ' \
+                     'SCRIPT frame=575 .*state=[$]lon value=84 applied=1' \
+                     'WORLD frame=590 .*visible=9 target=84 yaw=84.0' \
+                     'WORLD frame=760 .*visible=9 target=-9 yaw=-9.0'; do
+            grep -qE "OPENUI_$event" "$log" || { echo "Missing globe event $event"; exit 1; }
         done
     fi
     python3 - "$frames" "$width" "$height" "$count" <<'PY'

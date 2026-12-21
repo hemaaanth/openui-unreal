@@ -42,6 +42,8 @@ public:
     SLATE_END_ARGS()
 
     void Construct(const FArguments& Args);
+    // UMG hosts can install project factories before the first chunk.
+    void RegisterComponent(const FString& Type, FOpenUIFactory Factory) { Registry.Add(Type, MoveTemp(Factory)); }
     void SetLibraryJson(const FString& LibraryJson);
     void SetToolResult(const FString& Tool, const FString& Json);
     void PushChunk(TConstArrayView<uint8> Bytes);
