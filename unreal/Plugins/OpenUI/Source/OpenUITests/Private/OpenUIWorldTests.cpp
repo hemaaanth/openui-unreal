@@ -120,6 +120,17 @@ bool FOpenUIWorldFeedback::RunTest(const FString& Parameters)
     if (!TestTrue(TEXT("Game world and library"), Scene.Init())) return false;
     auto* Spatial = Scene.Spatial;
     auto* Panel = Scene.Panel;
+    auto* Body = NewObject<USceneComponent>(Scene.Stage);
+    Scene.Stage->SetRootComponent(Body);
+    Body->SetMobility(EComponentMobility::Movable);
+    Body->RegisterComponent();
+    auto* Radio = NewObject<UOpenUIAnchorComponent>(Scene.Stage);
+    Radio->SetupAttachment(Body);
+    Radio->AnchorName = TEXT("Drone");
+    Radio->bMobileCallout = true;
+    Radio->SetRelativeLocation({0,0,10});
+    Radio->RegisterComponent();
+    Spatial->RegisterAnchor(Radio);
     Spatial->RegisterBinding(TEXT("Button"), UOpenUIWorldTestHost::StaticClass());
     Panel->SetToolResult(TEXT("telemetry"), TEXT("{\"distance\":360,\"severity\":\"critical\"}"));
     FString Recording;
@@ -133,6 +144,13 @@ bool FOpenUIWorldFeedback::RunTest(const FString& Parameters)
     const auto Control = Panel->SlateView()->FindNode(TEXT("dispatch"));
     const auto Readout = Panel->SlateView()->FindNode(TEXT("range"));
     if (!TestTrue(TEXT("HUD and world share live nodes"), Host && Host->bBound && Metric && Control && Readout)) return false;
+    auto* Speech = Spatial->FindBinding(TEXT("log"));
+    if (!TestTrue(TEXT("Mobile speech and metric"), Speech && Speech->ActorAt(0) && Metric->ActorAt(0) &&
+        Spatial->IsMobileAnchor(Spatial->GetNode(TEXT("log")).Anchor))) return false;
+    auto* Sign = Speech->ActorAt(0);
+    TestTrue(TEXT("Callout on the alarm berth"), Spatial->GetNode(TEXT("alert")).Anchor == TEXT("D4"));
+    const auto Prefix = UOpenUIWorldProperties::ReadString(Spatial->GetNode(TEXT("log")), TEXT("text"));
+    TestTrue(TEXT("Partial speech at launch"), Prefix.TrimEnd().EndsWith(TEXT("Passing")));
     Host->Panel = Panel;
     Spatial->OnAction.AddDynamic(Host, &UOpenUIWorldTestHost::HandleAction);
     Panel->OnToAssistant.AddDynamic(Host, &UOpenUIWorldTestHost::HandleReport);
@@ -144,7 +162,15 @@ bool FOpenUIWorldFeedback::RunTest(const FString& Parameters)
     double Value = -1;
     TestTrue(TEXT("Gameplay updated the HUD"), Readout->Props->TryGetNumberField(TEXT("value"), Value) && Value == 145.);
     const int32 Before = Host->Updates;
+    Scene.Stage->SetActorLocation({21,32,43});
+    Spatial->Advance(1.f / 30);
+    TestTrue(TEXT("Speech and metric follow the actor between chunks"),
+        Sign->GetActorLocation().Equals(FVector(21,32,53), .01) &&
+        Metric->ActorAt(0)->GetActorLocation().Equals(FVector(21,32,53), .01));
     Scene.Feed(*Recording.Mid(Split));
+    TestTrue(TEXT("Same speech actor receives the rest of the transmission"),
+        Speech == Spatial->FindBinding(TEXT("log")) && Sign == Speech->ActorAt(0) &&
+        UOpenUIWorldProperties::ReadString(Spatial->GetNode(TEXT("log")), TEXT("text")).EndsWith(TEXT("Line secured.")));
     TestEqual(TEXT("Unrelated text does not update the button"), Host->Updates, Before);
     Panel->SetToolResult(TEXT("telemetry"), TEXT("{\"distance\":0,\"severity\":\"resolved\"}"));
     TestEqual(TEXT("Resolved alert"), Spatial->Alert, FString(TEXT("resolved")));

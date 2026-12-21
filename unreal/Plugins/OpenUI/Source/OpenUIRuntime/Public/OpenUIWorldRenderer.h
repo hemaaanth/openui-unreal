@@ -20,6 +20,9 @@ class OPENUIRUNTIME_API UOpenUIAnchorComponent : public USceneComponent
 public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OpenUI")
     FName AnchorName;
+    // Stack the metric and spoken text below a moving actor.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OpenUI")
+    bool bMobileCallout = false;
 };
 
 USTRUCT(BlueprintType)
@@ -74,7 +77,8 @@ public:
     virtual UWorld* GetWorld() const override;
     virtual void Step(float Seconds) {}
     virtual int32 BarCount() const { return 0; }
-    virtual AActor* BarAt(int32 Index) const { return nullptr; }
+    virtual AActor* ActorAt(int32 Index) const { return nullptr; }
+    AActor* BarAt(int32 Index) const { return ActorAt(Index); }
     virtual double TargetAt(int32 Index) const { return 0; }
 };
 
@@ -111,6 +115,7 @@ public:
     int32 BindingCount() const { return Bindings.Num(); }
     int32 BarCount() const;
     int32 CountType(FName Component) const;
+    bool IsMobileAnchor(FName Name) const;
     int32 StoryFrame = 0;
     void Advance(float Seconds);
     void Illuminate(class UStaticMeshComponent* Mesh, FLinearColor Tint);

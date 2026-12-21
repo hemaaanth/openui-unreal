@@ -785,6 +785,9 @@
           },
           "body": {
             "type": "string"
+          },
+          "anchor": {
+            "type": "string"
           }
         },
         "required": [
@@ -869,7 +872,7 @@
       "signature": "Beacon(anchor: string, label: string, status: string)"
     },
     "Callout": {
-      "signature": "Callout(severity: string, title: string, body: string)"
+      "signature": "Callout(severity: string, title: string, body: string, anchor?: string)"
     }
   }
 }

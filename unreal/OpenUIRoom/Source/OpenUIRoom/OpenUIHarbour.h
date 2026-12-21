@@ -8,6 +8,9 @@ class ACameraActor;
 class UOpenUIView;
 class UOpenUIWorldRenderer;
 class UPointLightComponent;
+class USpotLightComponent;
+class URectLightComponent;
+class UMaterialInterface;
 class USceneComponent;
 class UStaticMeshComponent;
 class SWidget;
@@ -28,6 +31,7 @@ private:
     void UpdateScene();
     void FeedRecording();
     void Fly();
+    void DrawRoute(double Travel);
     void Telemetry(int32 Distance);
     UFUNCTION()
     void Dispatch(const FString& Action, const FString& EventJson);
@@ -42,6 +46,16 @@ private:
     TObjectPtr<ACameraActor> Camera;
     UPROPERTY(Transient)
     TObjectPtr<AActor> Drone;
+    UPROPERTY(Transient)
+    TObjectPtr<UMaterialInterface> Surface;
+    UPROPERTY(Transient)
+    TObjectPtr<USpotLightComponent> Searchlight;
+    UPROPERTY(Transient)
+    TObjectPtr<URectLightComponent> KeyLight;
+    UPROPERTY(Transient)
+    TObjectPtr<UPointLightComponent> Wave;
+    UPROPERTY(Transient)
+    TArray<TObjectPtr<UStaticMeshComponent>> Route;
     UPROPERTY(Transient)
     TArray<TObjectPtr<UPointLightComponent>> Wash;
     UPROPERTY(Transient)
@@ -59,6 +73,6 @@ private:
     FVector Landing = FVector::ZeroVector;
     float Dolly = 0;
     float Alarm = 0;
-    float Clear = 0;
+    float Sweep = 0;
     bool bReported = false;
 };

@@ -3,6 +3,7 @@
 #include "OpenUIView.h"
 #include "OpenUIWidgets.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -76,6 +77,12 @@ FVector UOpenUIWorldRenderer::ResolveAnchor(FName Name, int32 FallbackIndex) con
 {
     if (const auto* Anchor = Anchors.Find(Name); Anchor && Anchor->IsValid()) return (*Anchor)->GetComponentLocation();
     return ChartPad + FVector(0, FallbackIndex * 34., 0);
+}
+
+bool UOpenUIWorldRenderer::IsMobileAnchor(FName Name) const
+{
+    const auto* Anchor = Anchors.Find(Name);
+    return Anchor && Anchor->IsValid() && (*Anchor)->bMobileCallout;
 }
 
 void UOpenUIWorldRenderer::AttachView(UOpenUIView* InView)
@@ -245,8 +252,11 @@ void UOpenUIWorldRenderer::Illuminate(UStaticMeshComponent* Mesh, FLinearColor T
         const uint8 Pixel[] = {255, 255, 255, 255};
         White = UTexture2D::CreateTransient(1, 1, PF_B8G8R8A8, NAME_None, TConstArrayView64<uint8>(Pixel, 4));
         if (White) White->UpdateResource();
-        Glow = LoadObject<UMaterialInterface>(nullptr,
-            TEXT("/Engine/EngineMaterials/Widget3DPassThrough_Opaque.Widget3DPassThrough_Opaque"));
+        // Use the same unlit surface as an opaque 3D widget.
+        auto* Surface = NewObject<UWidgetComponent>(this);
+        Surface->SetBlendMode(EWidgetBlendMode::Opaque);
+        Surface->SetTwoSided(true);
+        Glow = Surface->GetMaterial(0);
     }
     auto* Material = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0));
     if (!Material)

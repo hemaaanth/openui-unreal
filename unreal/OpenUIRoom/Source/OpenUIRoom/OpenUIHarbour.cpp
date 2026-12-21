@@ -6,6 +6,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/RectLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Scene.h"
@@ -32,7 +33,7 @@
 namespace Harbour
 {
     const FLinearColor Hull(.105f, .17f, .25f), Foam(.75f, .84f, .86f), Ink(.012f, .024f, .049f);
-    const FLinearColor Copper(.83f, .32f, .06f), Ice(.025f, .59f, .95f), Signal(1.f, .032f, .008f);
+    const FLinearColor Copper(.83f, .32f, .06f), Ice(.025f, .59f, .95f);
     const FVector Base(-80, -117, 113);
     constexpr float Step = 1.f / 30.f;
 
@@ -40,6 +41,11 @@ namespace Harbour
     {
         T = FMath::Clamp(T, 0., 1.);
         return T * T * (3. - 2. * T);
+    }
+
+    FVector RoutePoint(const FVector& To, double Progress)
+    {
+        return FMath::Lerp(Base, To, Progress) - FVector(38 * FMath::Sin(PI * Progress), 0, 0);
     }
 
     void Press(const FKey& Button)
@@ -72,6 +78,8 @@ void AOpenUIHarbour::BeginPlay()
         FPlatformMisc::RequestExit(false);
         return;
     }
+    Surface = LoadObject<UMaterialInterface>(nullptr,
+        TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     BuildTable();
     BuildDrone();
     View = NewObject<UOpenUIView>(this);
@@ -91,19 +99,25 @@ void AOpenUIHarbour::BeginPlay()
             + SHorizontalBox::Slot().FillWidth(1)[SNew(SBox)]
             + SHorizontalBox::Slot().AutoWidth().Padding(0, 30, 30, 30)
             [
-                SNew(SBox).WidthOverride(505)
+                SNew(SBox).WidthOverride(380)
                 [
-                    SNew(SVerticalBox)
-                    + SVerticalBox::Slot().AutoHeight()
+                    SNew(SScaleBox).Stretch(EStretch::ScaleToFit)
                     [
-                        SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")))
-                        .BorderBackgroundColor(FLinearColor(.015f, .075f, .11f)).Padding(FMargin(32, 18))
+                        SNew(SBox).WidthOverride(505).HeightOverride(1250)
                         [
-                            SAssignNew(Status, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 15))
-                            .ColorAndOpacity(FLinearColor(.31f, .94f, .93f))
+                            SNew(SVerticalBox)
+                            + SVerticalBox::Slot().AutoHeight()
+                            [
+                                SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")))
+                                .BorderBackgroundColor(FLinearColor(.015f, .075f, .11f)).Padding(FMargin(32, 18))
+                                [
+                                    SAssignNew(Status, STextBlock).Font(FCoreStyle::GetDefaultFontStyle(TEXT("Bold"), 15))
+                                    .ColorAndOpacity(FLinearColor(.31f, .94f, .93f))
+                                ]
+                            ]
+                            + SVerticalBox::Slot().FillHeight(1)[View->TakeWidget()]
                         ]
                     ]
-                    + SVerticalBox::Slot().FillHeight(1)[View->TakeWidget()]
                 ]
             ]
         ]
@@ -145,7 +159,7 @@ void AOpenUIHarbour::BuildTable()
         Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Mesh->SetWorldLocationAndRotation(At, FRotator(0, Yaw, 0));
         Mesh->SetWorldScale3D(Size / 100.);
-        if (auto* Mat = Mesh->CreateDynamicMaterialInstance(0)) Mat->SetVectorParameterValue(TEXT("Color"), Tint);
+        if (auto* Mat = Mesh->CreateDynamicMaterialInstance(0, Surface)) Mat->SetVectorParameterValue(TEXT("Color"), Tint);
         Mesh->RegisterComponent();
         return Mesh;
     };
@@ -155,6 +169,18 @@ void AOpenUIHarbour::BuildTable()
         Pin->AnchorName = Name;
         Pin->SetWorldLocation(At);
         Pin->RegisterComponent();
+    };
+    auto Outline = [&](FVector At, FVector Size)
+    {
+        auto* Edge = NewObject<UStaticMeshComponent>(this);
+        Edge->SetStaticMesh(Cube);
+        Edge->SetMobility(EComponentMobility::Movable);
+        Edge->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Edge->SetWorldLocation(At);
+        Edge->SetWorldScale3D(Size / 100.);
+        Edge->SetCastShadow(false);
+        Edge->RegisterComponent();
+        Spatial->Illuminate(Edge, Ice * .58f);
     };
     // Dark observation gallery. The inset table is 4.2 metres wide.
     Shape({0,0,-5}, {1650,1650,10}, Ink);
@@ -166,7 +192,11 @@ void AOpenUIHarbour::BuildTable()
     }
     for (int32 S : {-1,1})
     {
-        Shape({0,S*610.,260}, {1300,12,520}, Ink);
+        Shape({0,S*480.,260}, {1300,12,520}, Hull);
+        for (int32 I = -6; I <= 6; ++I)
+            Shape({I*64.,S*468.,240}, {4,12,480}, Ink);
+        Outline({0,S*461.,158}, {888,2,2});
+        Outline({0,S*461.,263}, {888,2,2});
         Shape({178,S*360.,40}, {300,100,80}, Hull);
         Shape({178,S*360.,82}, {306,108,4}, Ink);
         Shape({186,S*360.,87}, {250,9,6}, Copper);
@@ -174,7 +204,7 @@ void AOpenUIHarbour::BuildTable()
     }
     Shape({0,0,83}, {291,435,18}, Hull);
     Shape({0,0,94}, {286,430,7}, Ink);
-    Shape({0,0,98}, {270,415,4}, {.012f,.128f,.205f});
+    Shape({0,0,98}, {270,415,4}, {.008f,.052f,.085f});
     for (int32 S : {-1,1})
     {
         Shape({S*139.,0,99}, {8,430,7}, Hull);
@@ -182,18 +212,14 @@ void AOpenUIHarbour::BuildTable()
     }
     for (int32 I = -9; I <= 9; ++I)
     {
-        Shape({0,I*21.,100.1}, {270,.33,.18}, {.046f,.23f,.31f});
         Shape({-139,I*21.,102.6}, {4,1,.3}, Foam);
     }
-    for (int32 I = -6; I <= 6; ++I)
-        Shape({I*21.,0,100.1}, {.33,410,.18}, {.046f,.23f,.31f});
     for (int32 I = -14; I <= 14; ++I)
-        Shape({-76,I*12.,100.4}, {.9,6,.2}, Foam);
+        Shape({-76,I*12.,100.4}, {.7,5,.2}, Hull);
     Shape({114,0,104}, {40,410,8}, Hull);
     Shape({94,0,108.5}, {2,410,1}, Copper);
     Anchor(TEXT("Ribbon"), {112,-141,133});
-    Anchor(TEXT("Quay"), {-116,-15,102});
-    Anchor(TEXT("Launch"), {-116,107,102});
+    Anchor(TEXT("Quay"), {-120,25,102});
     const TCHAR* Codes[] = {TEXT("A1"), TEXT("B2"), TEXT("C3"), TEXT("D4")};
     for (int32 I = 0; I < 4; ++I)
     {
@@ -204,7 +230,7 @@ void AOpenUIHarbour::BuildTable()
         Shape({-34,Y,109}, {2,33,8}, Copper);
         for (int32 S : {-1,1})
         {
-            Shape({30,Y+S*14,113.1}, {126,1,.3}, Foam);
+            Outline({30,Y+S*14,113.3}, {126,.9,.45});
             for (int32 J = 0; J < 4; ++J)
                 Shape({-22.+J*33,Y+S*17,108}, {6,3,9}, Ink);
         }
@@ -235,8 +261,8 @@ void AOpenUIHarbour::BuildTable()
         for (int32 J = 0; J < 3; ++J)
             Shape({X-19+J*11,Lane,112}, {10,13,7}, J == 1 ? Copper : Hull);
     }
-    Shape(Base-FVector(0,0,7), {45,45,11}, Ink, 0, true);
-    Shape(Base-FVector(0,0,1), {40,40,2}, Copper, 0, true);
+    Shape(Base-FVector(0,0,7), {61,61,11}, Ink, 0, true);
+    Shape(Base-FVector(0,0,1), {56,56,2}, Copper, 0, true);
     for (int32 I = 0; I < 3; ++I)
     {
         auto* Strip = NewObject<UStaticMeshComponent>(this);
@@ -248,19 +274,29 @@ void AOpenUIHarbour::BuildTable()
         Strip->RegisterComponent();
         Trim.Add(Strip);
     }
-    auto* Key = NewObject<URectLightComponent>(this);
+    KeyLight = NewObject<URectLightComponent>(this);
+    auto* Key = KeyLight.Get();
     Key->SetMobility(EComponentMobility::Movable);
     Key->SetWorldLocation({-140,-175,436});
     Key->SetWorldRotation(FVector(140,175,-336).Rotation());
     Key->SetIntensityUnits(ELightUnits::Candelas);
-    Key->SetIntensity(158);
+    Key->SetIntensity(106);
     Key->SetSourceWidth(146);
     Key->SetSourceHeight(84);
     Key->SetAttenuationRadius(900);
     Key->SetLightColor({.82f,.91f,1.f});
     Key->SetCastShadows(true);
     Key->RegisterComponent();
-    for (FVector At : {FVector(35,205,234), FVector(255,0,184), FVector(-170,-153,155)})
+    Wave = NewObject<UPointLightComponent>(this);
+    Wave->SetMobility(EComponentMobility::Movable);
+    Wave->SetIntensityUnits(ELightUnits::Candelas);
+    Wave->SetAttenuationRadius(172);
+    Wave->SetLightColor({.01f, 1.f, .88f});
+    Wave->SetIntensity(0);
+    Wave->SetCastShadows(false);
+    Wave->RegisterComponent();
+    for (FVector At : {FVector(35,205,234), FVector(255,0,184), FVector(-170,-153,155),
+                       FVector(310,-340,192), FVector(310,340,192)})
     {
         auto* Lamp = NewObject<UPointLightComponent>(this);
         Lamp->SetMobility(EComponentMobility::Movable);
@@ -285,6 +321,13 @@ void AOpenUIHarbour::BuildDrone()
     Body->SetMobility(EComponentMobility::Movable);
     Body->RegisterComponent();
     Drone->SetActorLocation(Base);
+    Drone->SetActorScale3D(FVector(1.6));
+    auto* Radio = NewObject<UOpenUIAnchorComponent>(Drone);
+    Radio->SetupAttachment(Body);
+    Radio->SetRelativeLocation({0,0,6});
+    Radio->AnchorName = TEXT("Drone");
+    Radio->bMobileCallout = true;
+    Radio->RegisterComponent();
     auto* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto* Disk = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     auto Part = [&](FVector Offset, FVector Size, FLinearColor Tint, bool bRound = false, bool bGlow = false)
@@ -297,7 +340,7 @@ void AOpenUIHarbour::BuildDrone()
         Mesh->SetRelativeLocation(Offset);
         Mesh->SetRelativeScale3D(Size / 100.);
         if (bGlow) Spatial->Illuminate(Mesh, Tint);
-        else if (auto* Mat = Mesh->CreateDynamicMaterialInstance(0)) Mat->SetVectorParameterValue(TEXT("Color"), Tint);
+        else if (auto* Mat = Mesh->CreateDynamicMaterialInstance(0, Surface)) Mat->SetVectorParameterValue(TEXT("Color"), Tint);
         Mesh->RegisterComponent();
     };
     Part({0,0,5}, {11,20,7}, Foam);
@@ -315,44 +358,65 @@ void AOpenUIHarbour::BuildDrone()
             Part({J*12.,I*7.,11}, {3,3,1}, Foam, true);
         }
     }
-    auto* Spot = NewObject<UPointLightComponent>(Drone);
-    Spot->SetupAttachment(Body);
-    Spot->SetMobility(EComponentMobility::Movable);
-    Spot->SetRelativeLocation({0,0,-5});
-    Spot->SetIntensityUnits(ELightUnits::Candelas);
-    Spot->SetLightColor(Ice);
-    Spot->SetIntensity(8);
-    Spot->SetAttenuationRadius(123);
-    Spot->SetCastShadows(false);
-    Spot->RegisterComponent();
+    Searchlight = NewObject<USpotLightComponent>(Drone);
+    Searchlight->SetupAttachment(Body);
+    Searchlight->SetMobility(EComponentMobility::Movable);
+    Searchlight->SetRelativeLocation({0,0,-1});
+    Searchlight->SetRelativeRotation(FRotator(-90,0,0));
+    Searchlight->SetInnerConeAngle(14);
+    Searchlight->SetOuterConeAngle(29);
+    Searchlight->SetIntensityUnits(ELightUnits::Candelas);
+    Searchlight->SetLightColor({.54f,.93f,1.f});
+    Searchlight->SetIntensity(0);
+    Searchlight->SetAttenuationRadius(156);
+    Searchlight->SetCastShadows(true);
+    Searchlight->RegisterComponent();
+
+    for (int32 I = 0; I < 48; ++I)
+    {
+        auto* Trace = NewObject<UStaticMeshComponent>(this);
+        Trace->SetStaticMesh(Cube);
+        Trace->SetMobility(EComponentMobility::Movable);
+        Trace->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Trace->SetCastShadow(false);
+        Trace->SetVisibility(false);
+        Trace->RegisterComponent();
+        Spatial->Illuminate(Trace, FLinearColor(.01f,1.45f,.73f));
+        Route.Add(Trace);
+    }
 }
 
 void AOpenUIHarbour::UpdateScene()
 {
     using namespace Harbour;
     Alarm = FMath::FInterpTo(Alarm, Spatial->Alert == TEXT("critical") ? 1.f : 0.f, Step, 2.1f);
-    Clear = FMath::FInterpTo(Clear, Spatial->Alert == TEXT("resolved") ? 1.f : 0.f, Step, 2.6f);
-    const FLinearColor Tint = FMath::Lerp(FMath::Lerp(Ice, FLinearColor(0.f, 1.f, .79f), Clear), Signal, Alarm);
-    for (const auto& Strip : Trim) Spatial->Illuminate(Strip, Tint * 1.8f);
+    // Keep the ambient light cool. Only the watched berth flashes red.
+    KeyLight->SetIntensity(106.f - Alarm * 69.f);
+    for (const auto& Strip : Trim) Spatial->Illuminate(Strip, Ice * (.69f - .47f * Alarm));
     for (const auto& Lamp : Wash)
     {
-        Lamp->SetLightColor(Tint);
-        Lamp->SetIntensity(42.f + 94.f * Alarm + 28.f * Clear);
+        Lamp->SetLightColor(Ice);
+        Lamp->SetIntensity(31.f - 19.f * Alarm);
     }
+    if (Spatial->Alert == TEXT("resolved")) Sweep = FMath::Min(1.f, Sweep + Step / 1.8f);
+    Wave->SetWorldLocation(Spatial->ResolveAnchor(TEXT("D4")) + FVector(0, -358. * Sweep, 54));
+    Wave->SetIntensity(28.f * FMath::Sin(PI * Sweep) * FMath::Sin(PI * Sweep));
     if (!Camera) return;
     const double T = FMath::Clamp(Frame / 1170., 0., 1.);
-    const double Heading = .41 * FMath::Cos(T * 3.89);
+    const double FlightFrame = LaunchFrame < 0 ? 0. : Frame - LaunchFrame;
+    const double Chase = Ease(FlightFrame / 115.) * (1. - Ease((FlightFrame - 165.) / 187.));
+    const double Heading = .42 * FMath::Cos(T * 3.89) + .86 * Ease(FlightFrame / 232.)
+        - .36 * Ease((FlightFrame - 225.) / 155.);
     const FVector Front(FMath::Cos(Heading), FMath::Sin(Heading), 0);
     const FVector Right(-Front.Y, Front.X, 0);
     // Push toward D4 on alarm. Pull wide before takeoff so the launch pad
     // stays inside the left edge, then follow the last leg of the flight.
     Dolly = FMath::FInterpConstantTo(Dolly, Spatial->Alert == TEXT("critical") ? 1.f : 0.f, Step, .53f);
-    const double Approach = LaunchFrame >= 0 ? Ease((Frame - LaunchFrame - 90) / 120.) : 0.;
-    const double Push = Ease(Dolly) * (.9 - .86 * Ease((Frame - 705.) / 82.) + .43 * Approach);
-    const double Pitch = .59 + .095 * FMath::Sin(T * 4.) - .12 * Push;
-    const double Distance = 635. - 57. * FMath::Sin(T * PI) - 146. * Push;
-    const FVector Center = FVector(0, 0, 121) + (Spatial->ResolveAnchor(TEXT("D4")) - FVector(0,0,113)) * (.58 * Push);
-    const FVector Aim = Center + Right * (Distance * .141);
+    const double Push = Ease(Dolly) * (1. - .94 * Ease((Frame - 708.) / 78.) + .18 * Ease((FlightFrame - 118.) / 90.));
+    const double Pitch = .61 + .075 * FMath::Sin(T * 4.) - .072 * Push - .22 * Chase;
+    const double Distance = 623. - 36. * FMath::Sin(T * PI) - 49. * Push - 32. * Chase + 75. * (1. - Ease(Frame / 155.));
+    const FVector Center = FVector(0, 0, 124) + (Spatial->ResolveAnchor(TEXT("D4")) - FVector(0,0,113)) * (.11 * Push);
+    const FVector Aim = Center + Right * (Distance * .112);
     const FVector Eye = Aim - Front * (Distance * FMath::Cos(Pitch)) + FVector(0,0, Distance * FMath::Sin(Pitch));
     Camera->SetActorLocationAndRotation(Eye, (Aim - Eye).Rotation());
 }
@@ -362,8 +426,9 @@ void AOpenUIHarbour::FeedRecording()
     // Replay the recorded byte ranges more slowly over the chart samples.
     struct FCue { int32 At; int32 Bytes; };
     const FCue Cues[] = {
-        {45,0}, {109,210}, {155,239}, {274,446}, {303,516}, {411,530}, {447,645},
-        {565,671}, {636,836}, {657,896}, {690,955}, {746,1156}, {787,1186}, {1060,Recording.Num()}
+        {23,0}, {92,210}, {155,239}, {274,446}, {303,516}, {411,530}, {447,645},
+        {565,671}, {636,836}, {657,902}, {690,960}, {746,1161}, {787,1213},
+        {1011,1307}, {1060,Recording.Num()}
     };
     if (Frame <= Cues[0].At || Position >= Recording.Num()) return;
     int32 Until = Recording.Num();
@@ -392,7 +457,7 @@ void AOpenUIHarbour::Dispatch(const FString& Action, const FString& EventJson)
         !Data->TryGetObjectField(TEXT("params"), Params) || !(*Params)->TryGetStringField(TEXT("anchor"), Target)
         || Target != TEXT("D4")) return;
     LaunchFrame = Frame;
-    Landing = Spatial->ResolveAnchor(FName(*Target)) + FVector(-28, -6, 0);
+    Landing = Spatial->ResolveAnchor(FName(*Target)) + FVector(-37, -8, 0);
     UE_LOG(LogTemp, Display, TEXT("OPENUI_WORLD_ACTION Dispatch frame=%d bytes=%d target=%s"), Frame, Position, *Target);
 }
 
@@ -412,6 +477,24 @@ void AOpenUIHarbour::Telemetry(int32 Distance)
         Frame, Position, Distance, *Spatial->Alert);
 }
 
+void AOpenUIHarbour::DrawRoute(double Travel)
+{
+    for (int32 I = 0; I < Route.Num(); ++I)
+    {
+        const double Start = double(I) / Route.Num();
+        const double End = double(I+1) / Route.Num();
+        if (Start >= Travel) break;
+        auto* Trace = Route[I].Get();
+        if (Trace->IsVisible() && End < Travel - .02) continue;
+        FVector From = Harbour::RoutePoint(Landing, Start);
+        FVector To = Harbour::RoutePoint(Landing, FMath::Min(Travel, End));
+        From.Z = To.Z = 101;
+        Trace->SetWorldLocationAndRotation((From + To) * .5, (To - From).Rotation());
+        Trace->SetWorldScale3D(FVector((To - From).Size() + .2, 1.25, .45) / 100.);
+        Trace->SetVisibility(true);
+    }
+}
+
 void AOpenUIHarbour::Fly()
 {
     using namespace Harbour;
@@ -419,7 +502,9 @@ void AOpenUIHarbour::Fly()
     const double T = FMath::Clamp((Frame - LaunchFrame) / 221., 0., 1.);
     const double Travel = Ease((T - .09) / .82);
     const double Lift = Ease(T / .22) * Ease((1. - T) / .22);
-    const FVector At = FMath::Lerp(Base, Landing, Travel) + FVector(-38*FMath::Sin(PI*Travel),0,66*Lift);
+    const FVector At = RoutePoint(Landing, Travel) + FVector(0,0,66*Lift);
+    DrawRoute(Travel);
+    Searchlight->SetIntensity(13.f * static_cast<float>(Lift * Lift));
     Drone->SetActorLocationAndRotation(At, FRotator(0, -10 * Travel, 9 * FMath::Sin(T * 2. * PI)));
     const int32 Distance = FMath::RoundToInt(360. * (Landing - At).Size() / (Landing - Base).Size());
     const int32 Next = T >= 1. ? 0 : FMath::Clamp(Distance, 1, Remaining);

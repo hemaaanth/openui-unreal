@@ -2,7 +2,8 @@
 
 A harbour operator sees a load bar on each pier and the same readings in a Slate panel.
 A scripted button press dispatches a drone to D4. The game writes the distance back to the OpenUI session.
-Both the world sign and the panel read that distance. On arrival the alarm clears.
+The distance and the latest sentence travel with the drone. The panel keeps the full transcript.
+The drone leaves a lit route on the water. On arrival a cyan pulse travels across the berths.
 
 The input is a [recorded answer](../unreal/OpenUIRoom/Content/World/world.oui) and a script.
 The drone follows a local route. The distance is a simulated reading in metres.
@@ -24,6 +25,7 @@ Use `all` for room, flat and world. Use `both` for room and flat.
 
 The [stage](../unreal/OpenUIRoom/Source/OpenUIRoom/OpenUIHarbour.cpp) advances the recording by byte ranges.
 It slows down over chart numbers so the first digit can move a bar.
+The log references `radio` before its text arrives. This gives the sign its anchor before the first character streams.
 The byte offsets refer to the checked-in recording. Update the cues in `FeedRecording` if the bytes change.
 
 | Script frame | What to look for |
@@ -35,7 +37,7 @@ The byte offsets refer to the checked-in recording. Update the cues in `FeedReco
 | 695 | Critical alert and a camera move toward D4 |
 | 764 | Focus on Dispatch drone |
 | 790 | Scripted gamepad press |
-| 901 | Flight and distance updates |
+| 901 | Flight, streaming callout and distance updates |
 | 1011 | Arrival and the scripted all-clear press |
 | 1110 | Wide view after the alert clears |
 
@@ -49,7 +51,7 @@ A change to unrelated text leaves the chart actors in place.
 Resetting the stream or detaching the view unbinds the nodes.
 
 The [world library](../unreal/OpenUIRoom/Content/World/world-library.json) adds `Metric`, `Beacon`, `Callout`
-and an optional anchor on `TextContent`. It also defines the custom action `Dispatch`.
+and optional anchors on `TextContent` and `Callout`. It also defines the custom action `Dispatch`.
 
 | Input | World behaviour |
 | --- | --- |
@@ -58,7 +60,7 @@ and an optional anchor on `TextContent`. It also defines the custom action `Disp
 | `Beacon(anchor, label, status)` | A point light, column and label mark the berth. A watched berth pulses faster during a critical alert. |
 | `Metric(anchor, label, value, unit)` | A world-space sign displays the value and unit. |
 | `TextContent(text, size, anchor)` | The sign changes as text arrives. Text without an anchor stays in Slate. |
-| `Callout(severity, title, body)` | The renderer exposes `Alert`. The stage reads it to colour the lights and move the camera. |
+| `Callout(severity, title, body, anchor)` | The title appears at the anchor. A critical alert dims the room and makes the D4 beacon pulse red. |
 | `Button` | The core emits the action. The renderer routes custom actions to `OnAction`. |
 
 The built-in charts use a local display scale and up to 128 samples per chart.
@@ -71,6 +73,9 @@ In Blueprint, add **Open UI World Renderer** to a host actor.
 Add **Open UI Anchor Component** to each measured actor. Set **Anchor Name** to the chart label.
 For example, give the outer berth the name `D4`.
 The renderer finds anchors when you call **Attach View**. Call **Register Anchor** for later spawns.
+For a moving actor, attach the anchor to its root and enable **Mobile Callout**.
+A metric and a text node can use the same anchor. The two signs follow it between stream updates.
+The text sign shows one sentence at a time. It uses a period followed by a space as the boundary.
 
 1. Create a Blueprint subclass of `OpenUIWorldBinding`.
 2. Override **Bind** to create your actor. Store the reference in the binding.
@@ -116,7 +121,7 @@ The three `OpenUI.World` tests use Null RHI. They do not inspect pixels.
 
 - **Growth** checks a partial number, actor identity, additional nodes, type replacement and reset.
 - **Placement** checks a moving anchor and the fallback row.
-- **Feedback** registers a test host, clicks the Slate node, updates the query and checks the same HUD and world nodes through resolution.
+- **Feedback** registers a test host, clicks the Slate node, updates the query and checks the same HUD and world nodes through resolution. It moves an actor between chunks and checks that the metric and text follow it.
 
 In the capture log, `OPENUI_WORLD_SPAWN` identifies a binding.
 `OPENUI_WORLD` records stream bytes, counts, alert and drone state.

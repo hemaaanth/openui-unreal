@@ -6,6 +6,7 @@
 class UPointLightComponent;
 class UWidgetComponent;
 class STextBlock;
+class SBorder;
 
 // A streamed label can be longer than the engine name table allows.
 // An invalid name follows the same path as an unmatched anchor.
@@ -21,6 +22,10 @@ struct FOpenUIWorldPart
     TWeakObjectPtr<UPointLightComponent> Light;
     TWeakObjectPtr<UWidgetComponent> Sign;
     TSharedPtr<STextBlock> Label;
+    TSharedPtr<SBorder> Plate;
+    FString LastCaption;
+    FString TickLabel;
+    bool bHead = false;
     FName Anchor;
     int32 Index = 0;
     int32 Series = 0;
@@ -43,7 +48,7 @@ public:
     virtual void Unbind_Implementation() override;
     virtual void Step(float Seconds) override;
     virtual int32 BarCount() const override;
-    virtual AActor* BarAt(int32 Index) const override;
+    virtual AActor* ActorAt(int32 Index) const override;
     virtual double TargetAt(int32 Index) const override;
 private:
     FOpenUIWorldPart& MakePart(int32 Index, bool bLight);
