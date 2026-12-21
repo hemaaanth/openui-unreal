@@ -1,0 +1,79 @@
+# Unreal build with the six Slate controls and the globe demo. Colab L4 VM, Ubuntu 24.04, Epic prebuilt Linux editor 5.9.0 (changelist 61469031).
+# Repo commit d183051. Command: scripts/colab/build.sh. Date: 2026-12-21, about 05:59 UTC (VM clock).
+# One driver run did build, test and the globe capture in this order. The build step took 94 s and ended before the test step started.
+# Paths are shortened: $UE_ROOT is the engine folder, $REPO is the repo clone, $HOME is the build user home.
+
+Setting up bundled DotNet SDK
+Running command : dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll OpenUIRoomEditor Linux Development -Project=$REPO/unreal/OpenUIRoom/OpenUIRoom.uproject -WaitMutex -NoHotReloadFromIDE
+Log file: $HOME/.config/Epic/UnrealBuildTool/Log.txt
+Determining max actions to execute in parallel (6 physical cores, 12 logical cores)
+  Executing up to 6 processes, one per physical core
+Creating makefile for OpenUIRoomEditor (no existing makefile)
+UbaStorageServer - FileMapping backing: memfd
+UbaServer - Listening on 0.0.0.0:1345
+UHT compiled-in object format Default
+UHT processed OpenUIRoomEditor in 5.586759 seconds (25 generated files written)
+Building OpenUIRoomEditor...
+===== Toolchain Information =====
+Using ISPC compiler ($UE_ROOT/Engine/Source/ThirdParty/Intel/ISPC/bin/Linux/ispc)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20240919, LLVM 18.1.6)
+Using Clang compiler 20.1.8 ($UE_ROOT/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++)
+  clang version 20.1.8 (github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: $UE_ROOT/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin
+Using Clang archiver ($UE_ROOT/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/llvm-ar)
+  LLVM (http://llvm.org/):   LLVM version 20.1.8   Optimized build.
+Using toolchain located at '$UE_ROOT/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu'
+Using bundled libc++ standard C++ library.
+Compressing debug files
+[Adaptive Build] Excluded from OpenUIEditor unity file: OpenUIEditorModule.cpp
+[Adaptive Build] Excluded from OpenUITests unity file: OpenUIWorldTests.cpp, OpenUIAutomation.cpp, OpenUITestsModule.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 36 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 52.96 GB physical, 5.64 GB/26.48 GB committed
+  UBA Storage capacity 40 GB
+[1/36] Compile OpenUIRuntimeModule.cpp
+[2/36] Compile OpenUISession.cpp
+[3/36] Compile Module.OpenUIRuntime.gen.cpp
+[4/36] Compile OpenUIView.cpp
+[5/36] Compile PerModuleInline.gen.cpp
+[6/36] Compile OpenUISpatialBinding.cpp
+[7/36] Compile builtins.cpp
+[8/36] Compile OpenUIWidgets.cpp
+[9/36] Compile parser.cpp
+[10/36] Compile evaluate.cpp
+[11/36] Compile session.cpp
+[12/36] Compile validation.cpp
+[13/36] Compile value.cpp
+[14/36] Compile OpenUIWorldRenderer.cpp
+[15/36] Compile SOpenUIView.cpp
+[16/36] Stub libUnrealEditor-OpenUIRuntime.so
+[17/36] Link libUnrealEditor-OpenUIRuntime.so
+[18/36] Compile SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.h
+[19/36] Compile OpenUIRoom.cpp
+[20/36] Compile Module.OpenUIRoom.gen.cpp
+[21/36] Compile OpenUIGlobeTest.cpp
+[22/36] Compile PerModuleInline.gen.cpp
+[23/36] Compile OpenUIGlobeBindings.cpp
+[24/36] Compile Module.OpenUIEditor.cpp
+[25/36] Compile OpenUIGlobe.cpp
+[26/36] Compile OpenUITestsModule.cpp
+[27/36] Compile OpenUIHarbour.cpp
+[28/36] Compile OpenUIRoomMode.cpp
+[29/36] Compile Module.OpenUITests.cpp
+[30/36] Link libUnrealEditor-OpenUIRoom.so
+[31/36] Compile OpenUIEditorModule.cpp
+[32/36] Compile OpenUIAutomation.cpp
+[33/36] Link libUnrealEditor-OpenUIEditor.so
+[34/36] Compile OpenUIWorldTests.cpp
+[35/36] Link libUnrealEditor-OpenUITests.so
+[36/36] WriteMetadata OpenUIRoomEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 64.42 seconds
+Output binary: $UE_ROOT/Engine/Binaries/Linux/UnrealEditor
+
+Result: Succeeded
+Trace written to file $HOME/.config/Epic/UnrealBuildTool/Trace.uba with size 18.6kb
+
+STEP_REF d183051 Require both the globe and Slate control tests in the Colab run count
+OPENUI_BUILD_OK
+STEP_DONE build rc=0 secs=94

@@ -1,0 +1,153 @@
+# Globe demo and Slate controls: automation tests and video capture. Same VM and engine as unreal-globe-build.log.
+# One driver run did build, test and the globe capture in this order, right after the build in unreal-globe-build.log.
+# Repo commit d183051. The stream is a recorded file. The input is scripted. No physical gamepad was used.
+# Engine log lines are cut to the markers this project prints, plus the test result lines.
+
+## Automation tests. Command: scripts/colab/test.sh. Null RHI (no pixels are checked).
+report=$REPO/out/unreal/report.kl6mkg/index.json pending=0 editor_exit=1 forced_exit_after_testexit=yes
+OPENUI_TESTS passed=10 failed=0
+[2026.12.21-06.00.09:571][819]LogAutomationCommandLine: Display: Found 10 automation tests based on 'OpenUI.'
+[2026.12.21-06.00.09:596][822]LogAutomationController: Display: Test Completed. Result={Success} Name={Controls} Path={OpenUI.Slate.Controls}
+[2026.12.21-06.00.09:647][825]LogAutomationController: Display: Test Completed. Result={Success} Name={Button} Path={OpenUI.Stream.Button}
+[2026.12.21-06.00.09:702][828]LogAutomationController: Display: Test Completed. Result={Success} Name={Continuity} Path={OpenUI.Stream.Continuity}
+[2026.12.21-06.00.10:082][831]LogAutomationController: Display: Test Completed. Result={Success} Name={Hero} Path={OpenUI.Stream.Hero}
+[2026.12.21-06.00.10:092][834]LogAutomationController: Display: Test Completed. Result={Success} Name={Recovery} Path={OpenUI.Stream.Recovery}
+[2026.12.21-06.00.10:096][837]LogAutomationController: Display: Test Completed. Result={Success} Name={Unknown} Path={OpenUI.Stream.Unknown}
+[2026.12.21-06.00.10:111][840]LogAutomationController: Display: Test Completed. Result={Success} Name={Feedback} Path={OpenUI.World.Feedback}
+[2026.12.21-06.00.10:122][843]LogAutomationController: Display: Test Completed. Result={Success} Name={Globe} Path={OpenUI.World.Globe}
+[2026.12.21-06.00.10:127][846]LogAutomationController: Display: Test Completed. Result={Success} Name={Growth} Path={OpenUI.World.Growth}
+[2026.12.21-06.00.10:131][848]LogAutomationController: Display: Test Completed. Result={Success} Name={Placement} Path={OpenUI.World.Placement}
+[2026.12.21-06.00.10:132][849]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.21-06.00.10:132][849]LogCore: FUnixPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+STEP_DONE test rc=0 secs=35
+
+## GPU of the globe capture. Command: scripts/colab/capture.sh globe.
+LogVulkanRHI: Display: - DeviceName: NVIDIA L4
+LogVulkanRHI: Display: - API=1.4.312 (0x404138) Driver=0x911481c0 VendorId=0x10de
+OPENUI_PROBE EGL
+OPENUI_GPU_PATH nvidia
+
+## Bindings created from the stream (frame = script frame; video time = frame / 30)
+OPENUI_WORLD_SPAWN type=Globe key=earth anchor=None frame=0
+OPENUI_WORLD_SPAWN type=GeoPin key=nyc anchor=None frame=31
+OPENUI_WORLD_SPAWN type=GeoPin key=lis anchor=None frame=42
+OPENUI_WORLD_SPAWN type=GeoPin key=dkr anchor=None frame=54
+OPENUI_WORLD_SPAWN type=GeoPin key=sao anchor=None frame=66
+OPENUI_WORLD_SPAWN type=GeoPin key=cpt anchor=None frame=79
+OPENUI_WORLD_SPAWN type=GeoPin key=nbo anchor=None frame=91
+OPENUI_WORLD_SPAWN type=GeoPin key=bom anchor=None frame=102
+OPENUI_WORLD_SPAWN type=GeoPin key=sin anchor=None frame=115
+OPENUI_WORLD_SPAWN type=RouteArc key=north anchor=None frame=126
+OPENUI_WORLD_SPAWN type=RouteArc key=south anchor=None frame=136
+OPENUI_WORLD_SPAWN type=RouteArc key=east anchor=None frame=147
+OPENUI_WORLD_SPAWN type=RouteArc key=hop anchor=None frame=168
+OPENUI_WORLD_SPAWN type=RouteArc key=atlantic anchor=None frame=180
+OPENUI_WORLD_SPAWN type=RouteArc key=coast anchor=None frame=192
+OPENUI_WORLD_SPAWN type=RouteArc key=cape anchor=None frame=203
+OPENUI_WORLD_SPAWN type=RouteArc key=gulf anchor=None frame=214
+OPENUI_WORLD_SPAWN type=RouteArc key=indian anchor=None frame=226
+
+## World state at the still frames and after each scripted edit
+# visible = route arcs that are drawn. target = longitude asked by the stream state. yaw = longitude the globe shows.
+OPENUI_WORLD frame=0 bytes=248 bindings=1 pins=0 arcs=0 visible=0 target=-24 yaw=-24.0
+OPENUI_WORLD frame=115 bytes=649 bindings=9 pins=8 arcs=0 visible=0 target=-24 yaw=-24.0
+OPENUI_WORLD frame=227 bytes=1160 bindings=18 pins=8 arcs=9 visible=9 target=-24 yaw=-24.0
+OPENUI_WORLD frame=330 bytes=1650 bindings=18 pins=8 arcs=9 visible=9 target=-24 yaw=-24.0
+OPENUI_WORLD frame=365 bytes=1668 bindings=18 pins=8 arcs=9 visible=3 target=-24 yaw=-24.0
+OPENUI_WORLD frame=410 bytes=1690 bindings=18 pins=8 arcs=9 visible=3 target=-24 yaw=-24.0
+OPENUI_WORLD frame=430 bytes=1700 bindings=18 pins=8 arcs=9 visible=9 target=-24 yaw=-24.0
+OPENUI_WORLD frame=530 bytes=1750 bindings=18 pins=8 arcs=9 visible=9 target=39 yaw=36.2
+OPENUI_WORLD frame=590 bytes=1779 bindings=18 pins=8 arcs=9 visible=9 target=84 yaw=84.0
+OPENUI_WORLD frame=700 bytes=1834 bindings=18 pins=8 arcs=9 visible=9 target=-9 yaw=-6.2
+OPENUI_WORLD frame=760 bytes=1853 bindings=18 pins=8 arcs=9 visible=9 target=-9 yaw=-9.0
+
+## Scripted edits of the Slate controls (UOpenUIView::SetControlValue). bytes = stream bytes that had arrived at that frame.
+# The Switch edits are all shown. The Slider moves in steps of 3; every step is in the log and all are listed here.
+OPENUI_SCRIPT frame=365 focus=filter state=$routes value=false applied=1 bytes=1668
+OPENUI_SCRIPT frame=430 focus=filter state=$routes value=true applied=1 bytes=1700
+OPENUI_SCRIPT frame=470 focus=bearing state=$lon value=-21 applied=1 bytes=1720
+OPENUI_SCRIPT frame=473 focus=bearing state=$lon value=-18 applied=1 bytes=1721
+OPENUI_SCRIPT frame=476 focus=bearing state=$lon value=-15 applied=1 bytes=1723
+OPENUI_SCRIPT frame=479 focus=bearing state=$lon value=-12 applied=1 bytes=1724
+OPENUI_SCRIPT frame=482 focus=bearing state=$lon value=-9 applied=1 bytes=1726
+OPENUI_SCRIPT frame=485 focus=bearing state=$lon value=-6 applied=1 bytes=1727
+OPENUI_SCRIPT frame=488 focus=bearing state=$lon value=-3 applied=1 bytes=1729
+OPENUI_SCRIPT frame=491 focus=bearing state=$lon value=0 applied=1 bytes=1730
+OPENUI_SCRIPT frame=494 focus=bearing state=$lon value=3 applied=1 bytes=1732
+OPENUI_SCRIPT frame=497 focus=bearing state=$lon value=6 applied=1 bytes=1733
+OPENUI_SCRIPT frame=500 focus=bearing state=$lon value=9 applied=1 bytes=1735
+OPENUI_SCRIPT frame=503 focus=bearing state=$lon value=12 applied=1 bytes=1736
+OPENUI_SCRIPT frame=506 focus=bearing state=$lon value=15 applied=1 bytes=1738
+OPENUI_SCRIPT frame=509 focus=bearing state=$lon value=18 applied=1 bytes=1739
+OPENUI_SCRIPT frame=512 focus=bearing state=$lon value=21 applied=1 bytes=1741
+OPENUI_SCRIPT frame=515 focus=bearing state=$lon value=24 applied=1 bytes=1742
+OPENUI_SCRIPT frame=518 focus=bearing state=$lon value=27 applied=1 bytes=1744
+OPENUI_SCRIPT frame=521 focus=bearing state=$lon value=30 applied=1 bytes=1745
+OPENUI_SCRIPT frame=524 focus=bearing state=$lon value=33 applied=1 bytes=1747
+OPENUI_SCRIPT frame=527 focus=bearing state=$lon value=36 applied=1 bytes=1748
+OPENUI_SCRIPT frame=530 focus=bearing state=$lon value=39 applied=1 bytes=1750
+OPENUI_SCRIPT frame=533 focus=bearing state=$lon value=42 applied=1 bytes=1751
+OPENUI_SCRIPT frame=536 focus=bearing state=$lon value=45 applied=1 bytes=1752
+OPENUI_SCRIPT frame=539 focus=bearing state=$lon value=48 applied=1 bytes=1754
+OPENUI_SCRIPT frame=542 focus=bearing state=$lon value=51 applied=1 bytes=1755
+OPENUI_SCRIPT frame=545 focus=bearing state=$lon value=54 applied=1 bytes=1757
+OPENUI_SCRIPT frame=548 focus=bearing state=$lon value=57 applied=1 bytes=1758
+OPENUI_SCRIPT frame=551 focus=bearing state=$lon value=60 applied=1 bytes=1760
+OPENUI_SCRIPT frame=554 focus=bearing state=$lon value=63 applied=1 bytes=1761
+OPENUI_SCRIPT frame=557 focus=bearing state=$lon value=66 applied=1 bytes=1763
+OPENUI_SCRIPT frame=560 focus=bearing state=$lon value=69 applied=1 bytes=1764
+OPENUI_SCRIPT frame=563 focus=bearing state=$lon value=72 applied=1 bytes=1766
+OPENUI_SCRIPT frame=566 focus=bearing state=$lon value=75 applied=1 bytes=1767
+OPENUI_SCRIPT frame=569 focus=bearing state=$lon value=78 applied=1 bytes=1769
+OPENUI_SCRIPT frame=572 focus=bearing state=$lon value=81 applied=1 bytes=1770
+OPENUI_SCRIPT frame=575 focus=bearing state=$lon value=84 applied=1 bytes=1772
+OPENUI_SCRIPT frame=610 focus=bearing state=$lon value=81 applied=1 bytes=1789
+OPENUI_SCRIPT frame=613 focus=bearing state=$lon value=78 applied=1 bytes=1791
+OPENUI_SCRIPT frame=616 focus=bearing state=$lon value=75 applied=1 bytes=1792
+OPENUI_SCRIPT frame=619 focus=bearing state=$lon value=72 applied=1 bytes=1794
+OPENUI_SCRIPT frame=622 focus=bearing state=$lon value=69 applied=1 bytes=1795
+OPENUI_SCRIPT frame=625 focus=bearing state=$lon value=66 applied=1 bytes=1797
+OPENUI_SCRIPT frame=628 focus=bearing state=$lon value=63 applied=1 bytes=1798
+OPENUI_SCRIPT frame=631 focus=bearing state=$lon value=60 applied=1 bytes=1800
+OPENUI_SCRIPT frame=634 focus=bearing state=$lon value=57 applied=1 bytes=1801
+OPENUI_SCRIPT frame=637 focus=bearing state=$lon value=54 applied=1 bytes=1802
+OPENUI_SCRIPT frame=640 focus=bearing state=$lon value=51 applied=1 bytes=1804
+OPENUI_SCRIPT frame=643 focus=bearing state=$lon value=48 applied=1 bytes=1805
+OPENUI_SCRIPT frame=646 focus=bearing state=$lon value=45 applied=1 bytes=1807
+OPENUI_SCRIPT frame=649 focus=bearing state=$lon value=42 applied=1 bytes=1808
+OPENUI_SCRIPT frame=652 focus=bearing state=$lon value=39 applied=1 bytes=1810
+OPENUI_SCRIPT frame=655 focus=bearing state=$lon value=36 applied=1 bytes=1811
+OPENUI_SCRIPT frame=658 focus=bearing state=$lon value=33 applied=1 bytes=1813
+OPENUI_SCRIPT frame=661 focus=bearing state=$lon value=30 applied=1 bytes=1814
+OPENUI_SCRIPT frame=664 focus=bearing state=$lon value=27 applied=1 bytes=1816
+OPENUI_SCRIPT frame=667 focus=bearing state=$lon value=24 applied=1 bytes=1817
+OPENUI_SCRIPT frame=670 focus=bearing state=$lon value=21 applied=1 bytes=1819
+OPENUI_SCRIPT frame=673 focus=bearing state=$lon value=18 applied=1 bytes=1820
+OPENUI_SCRIPT frame=676 focus=bearing state=$lon value=15 applied=1 bytes=1822
+OPENUI_SCRIPT frame=679 focus=bearing state=$lon value=12 applied=1 bytes=1823
+OPENUI_SCRIPT frame=682 focus=bearing state=$lon value=9 applied=1 bytes=1825
+OPENUI_SCRIPT frame=685 focus=bearing state=$lon value=6 applied=1 bytes=1826
+OPENUI_SCRIPT frame=688 focus=bearing state=$lon value=3 applied=1 bytes=1828
+OPENUI_SCRIPT frame=691 focus=bearing state=$lon value=0 applied=1 bytes=1829
+OPENUI_SCRIPT frame=694 focus=bearing state=$lon value=-3 applied=1 bytes=1831
+OPENUI_SCRIPT frame=697 focus=bearing state=$lon value=-6 applied=1 bytes=1832
+OPENUI_SCRIPT frame=700 focus=bearing state=$lon value=-9 applied=1 bytes=1834
+
+## Capture result
+OPENUI_START globe
+OPENUI_START encode-globe
+OPENUI_CAPTURE_OK $REPO/out/unreal/globe.mp4
+STEP_DONE globe rc=0 secs=224
+STEP_ALL rc=0
+
+## ffprobe
+# globe.mp4
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=26.000000
+nb_frames=780
+
+## sha256
+84651404526dd2a05c7b746d1ba776d911e603c2f45d9486155d4e9df42b4a2d  globe.mp4
