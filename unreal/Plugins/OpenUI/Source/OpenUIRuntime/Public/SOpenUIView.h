@@ -23,6 +23,9 @@ public:
     // Scripted controls use the same commit handler as their Slate input.
     virtual bool SetControlValue(const FString&) { return false; }
 
+    virtual bool StepControl(int32) { return false; }
+    virtual bool HasControlFocus() const { return FocusTarget && FocusTarget->HasKeyboardFocus(); }
+
     // Called after all children in this batch have their new props.
     virtual void Apply(const TArray<TSharedPtr<SOpenUIComponent>>& Items,
                        const TOptional<FString>& BoundValue) = 0;
