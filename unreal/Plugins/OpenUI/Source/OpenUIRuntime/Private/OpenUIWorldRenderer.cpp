@@ -130,9 +130,9 @@ namespace
         Values.Add(Key, Value);
         FOpenUIWorldNode Node;
         Node.Key = Key;
-        Node.Component = FName(*Type);
+        Node.Component = OpenUIWorldName(Type);
         Node.Props = Object(Data->TryGetField(TEXT("props")));
-        Node.Anchor = FName(*String(Node.Props, TEXT("anchor")));
+        Node.Anchor = OpenUIWorldName(String(Node.Props, TEXT("anchor")));
         auto Visit = [&](const FValue& Child)
         {
             const FString Id = String(Object(Child), TEXT("key"));
@@ -185,7 +185,7 @@ void UOpenUIWorldRenderer::Reconcile(const FValue& Root)
     {
         const FString& Key = It.Key();
         if (Factory(Key) != It.Value()->GetClass() ||
-            FName(*String(Object(Previous.FindRef(Key)), TEXT("type"))) != Nodes[Key].Component)
+            OpenUIWorldName(String(Object(Previous.FindRef(Key)), TEXT("type"))) != Nodes[Key].Component)
         {
             It.Value()->Unbind();
             It.RemoveCurrent();

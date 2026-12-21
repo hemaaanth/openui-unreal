@@ -94,7 +94,10 @@ bool FOpenUIWorldPlacement::RunTest(const FString& Parameters)
     Anchor->RegisterComponent();
     Spatial->RegisterAnchor(Anchor);
     Spatial->ChartPad = {300, 400, 500};
-    Scene.Feed(TEXT("root = Stack([BarChart([\"A1\",\"Missing\"],[Series(\"Load\",[10,20])])])\n"));
+    const FString ChartSource = FString::Printf(
+        TEXT("root = Stack([BarChart([\"A1\",\"Missing\",\"%s\"],[Series(\"Load\",[10,20,30])])])\n"),
+        *FString::ChrN(NAME_SIZE, TEXT('X')));
+    Scene.Feed(*ChartSource);
     const auto Root = Spatial->GetNode(TEXT("root"));
     if (!TestEqual(TEXT("One chart key"), Root.ChildKeys.Num(), 1)) return false;
     auto* Chart = Spatial->FindBinding(Root.ChildKeys[0]);
@@ -102,6 +105,8 @@ bool FOpenUIWorldPlacement::RunTest(const FString& Parameters)
     Spatial->Advance(1.f);
     TestTrue(TEXT("Anchor base"), Chart->BarAt(0)->GetActorLocation().Equals(FVector(40,50,65), .01));
     TestTrue(TEXT("Pad fallback"), Chart->BarAt(1)->GetActorLocation().Equals(FVector(300,434,510), .01));
+    TestTrue(TEXT("Overlong label uses pad"), Chart->BarAt(2) &&
+        Chart->BarAt(2)->GetActorLocation().Equals(FVector(300,468,515), .01));
     Anchor->SetWorldLocation({22,33,44});
     Spatial->Advance(1.f);
     TestTrue(TEXT("Bar follows moving anchor"), Chart->BarAt(0)->GetActorLocation().Equals(FVector(22,33,49), .01));

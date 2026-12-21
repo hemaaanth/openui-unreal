@@ -7,6 +7,13 @@ class UPointLightComponent;
 class UWidgetComponent;
 class STextBlock;
 
+// A streamed label can be longer than the engine name table allows.
+// An invalid name follows the same path as an unmatched anchor.
+inline FName OpenUIWorldName(const FString& Label)
+{
+    return Label.Len() < NAME_SIZE ? FName(*Label) : FName();
+}
+
 struct FOpenUIWorldPart
 {
     TWeakObjectPtr<AActor> Actor;

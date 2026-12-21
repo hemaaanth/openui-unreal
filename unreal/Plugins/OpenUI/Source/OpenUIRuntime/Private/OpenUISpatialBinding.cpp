@@ -105,7 +105,7 @@ void UOpenUISpatialBinding::Update_Implementation(const FOpenUIWorldNode& Node)
                 auto& Part = MakePart(Count++, bBars);
                 Part.Index = I;
                 Part.Series = J;
-                Part.Anchor = bBars ? FName(*Labels[I]) : FName(TEXT("Ribbon"));
+                Part.Anchor = bBars ? OpenUIWorldName(Labels[I]) : FName(TEXT("Ribbon"));
                 Part.Offset = bBars ? (J - .5 * (Node.ChildKeys.Num() - 1)) * 17. : J * 9.;
                 double Value = 0;
                 Part.bGap = !Values[I]->TryGetNumber(Value) || !FMath::IsFinite(Value);
