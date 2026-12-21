@@ -14,7 +14,7 @@ Each row is one claim made in the README or the submission. "Checked by" says wh
 | 6 | The oracle fails on wrong output | Coordinator replaced one component name in the C++ dump; result was 5,528 mismatches | Coordinator | Verified |
 | 7 | The oracle uses the published `@openuidev/lang-core@1.3.0` | `tools/oracle/package-lock.json` pins the npm registry tarball with its integrity hash | Coordinator | Verified |
 | 8 | Core has no Unreal dependency. It builds and passes the 71 fixtures without exceptions or RTTI. CI treats core warnings as errors | CI job "Core tests without exceptions or RTTI"; `-Werror` and `/WX` in the `ci` preset; no Unreal include in `core/` | CI, independent reviewer (local GCC 12.2 and Clang 14 with `-Werror -fno-exceptions -fno-rtti`) | Verified |
-| 9 | Terminal example builds and runs in about a minute on Linux, macOS, Windows | CI run 50693272915 on `main` `5359c0d`: Ubuntu 27.28 s, macOS 18.04 s, Windows latest 39.49 s, Windows 2022 31.75 s. Earlier runs ranged from 16 s to 40 s | CI | Verified |
+| 9 | Terminal example builds and runs in about a minute on Linux, macOS, Windows | CI run 50698525546 on `main` `6869882`: Ubuntu 13.73 s, macOS 14.70 s, Windows latest 57.97 s, Windows 2022 33.74 s. Earlier runs ranged from 16 s to 40 s | CI | Verified |
 | 10 | Compilers: GCC 15.2, Clang 21.1, AppleClang 21, MSVC 19.44 (VS 2022), MSVC 19.52 | CI run 50687365416 compiler identification lines | CI | Verified |
 
 ## Known limits of the core claims
@@ -32,7 +32,7 @@ Each row is one claim made in the README or the submission. "Checked by" says wh
 
 | # | Claim | Evidence | Checked by | State |
 | --- | --- | --- | --- | --- |
-| U0 | All 16 C++ files of the plugin and room compile against UE 5.9.0 source headers (compile-only; no link, no run) | `scripts/colab/source-check.sh` prints `OPENUI_SRCCHECK_OK files=16` on Colab (Ubuntu 24.04) at repo `a33950e`, engine `5.9.0-release` `3eff677`, UnrealBuildTool + UnrealHeaderTool, bundled Clang 20.1.8, `-Wall -Werror`. Log: [evidence/unreal-source-check.log](evidence/unreal-source-check.log). Negative control: `static_assert(false)` in `OpenUIWidgets.cpp` gives `rc=6` for that file and `rc=0` for the other 15 | Coordinator, 2 runs (`0e19343` with manual setup, `a33950e` from clean scripts) | Verified |
+| U0 | All 16 C++ files of the plugin and room compile against UE 5.9.0 source headers (compile-only; no link, no run) | `scripts/colab/source-check.sh` prints `OPENUI_SRCCHECK_OK files=16` on Colab (Ubuntu 24.04) at repo `a33950e`, engine `5.9.0-release` `3eff677`, UnrealBuildTool + UnrealHeaderTool, bundled Clang 20.1.8, Unreal's default warning settings for `BuildSettingsVersion.V8`. Log: [evidence/unreal-source-check.log](evidence/unreal-source-check.log). Negative control: `static_assert(false)` in `OpenUIWidgets.cpp` gives `rc=6` for that file and `rc=0` for the other 15 | Coordinator, 2 runs (`0e19343` with manual setup, `a33950e` from clean scripts) | Verified |
 | U1 | Plugin builds and links against UE 5.9 on Linux | `scripts/colab/build.sh` prints `OPENUI_BUILD_OK` | — | Pending. Needs a built engine |
 | U2 | Automation tests pass | `OPENUI_TESTS passed=N failed=0` | — | Pending |
 | U3 | 3D room wall screen video | `OPENUI_CAPTURE_OK room.mp4`, GPU path stated | — | Pending |

@@ -2,10 +2,10 @@
 
 OpenUI Lang 1.3.0 in C++20, with no engine dependency, and two renderers built on it:
 
-1. **A terminal app.** It builds and runs in under a minute on Linux, macOS and Windows.
-2. **An Unreal Engine 5.9 plugin.** A model answer streams onto a wall screen in a small 3D room and builds native Slate/UMG widgets piece by piece.
+1. **A terminal app (verified in CI).** It builds and replays recorded OpenUI Lang streams in about a minute on Linux, macOS and Windows.
+2. **An Unreal Engine 5.9 plugin (source and compile-only check).** It is designed to stream recorded OpenUI Lang onto a wall screen in a small 3D room, or onto a flat screen, and to build native Slate/UMG widgets piece by piece. All 16 C++ files compile against the UE 5.9.0 source headers. Linking, Unreal tests and video capture are pending; they need a built UE 5.9 Linux engine.
 
-Both renderers read the same streamed OpenUI Lang text and use the same core.
+Both renderers read the same streamed OpenUI Lang text and use the same engine-free C++20 core.
 
 ## Status
 
@@ -13,7 +13,7 @@ Both renderers read the same streamed OpenUI Lang text and use the same core.
 | --- | --- | --- |
 | C++20 core | 71 of 71 spec fixtures pass (59 Level 1, 12 Level 2) | [docs/conformance.md](docs/conformance.md), CI |
 | Differential oracle | 32,490 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
-| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50693272915) |
+| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546) |
 | Unreal 5.9 plugin and 3D room | Source in `unreal/`. **Compile-only check passed:** 16 of 16 C++ files compile against the UE 5.9.0 source headers. **Not linked. Not run.** Unreal tests and videos are pending; see [docs/unreal.md](docs/unreal.md) | [docs/evidence/unreal-source-check.log](docs/evidence/unreal-source-check.log), [docs/claims-ledger.md](docs/claims-ledger.md) |
 
 Every number in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
@@ -28,7 +28,7 @@ cmake --preset release && cmake --build --preset release && ./build/release/exam
 
 With Visual Studio the executable is `build/release/examples/terminal/Release/openui-term.exe`.
 
-Measured configure, build and replay time on GitHub-hosted runners, `main` at `5359c0d`: Ubuntu 27.28 s, macOS 18.04 s, Windows latest 39.49 s, Windows 2022 31.75 s. Runner times vary between runs.
+Measured configure, build and replay time on GitHub-hosted runners, `main` at `6869882` ([run 50698525546](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546)): Ubuntu 13.73 s, macOS 14.70 s, Windows latest 57.97 s, Windows 2022 33.74 s. Runner times vary between runs.
 
 To render live text, pipe it in:
 
@@ -75,7 +75,7 @@ So 21,660 comparisons are C++ against JS. The other 10,830 check the reference a
 
 ## Unreal Engine 5.9
 
-See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. **Status: compile-only.** All 16 C++ files of the plugin and the room project compile against the Unreal Engine 5.9.0 source headers (tag `5.9.0-release`, commit `3eff677`). The check runs UnrealBuildTool and UnrealHeaderTool with the engine's bundled Clang 20.1.8 and `-Wall -Werror`. The log is in [docs/evidence/unreal-source-check.log](docs/evidence/unreal-source-check.log). A negative control (one `static_assert(false)` added to one file) makes the check fail on that file only.
+See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. **Status: compile-only.** All 16 C++ files of the plugin and the room project compile against the Unreal Engine 5.9.0 source headers (tag `5.9.0-release`, commit `3eff677`). The check runs UnrealBuildTool and UnrealHeaderTool with the engine's bundled Clang 20.1.8 and Unreal's default warning settings for `BuildSettingsVersion.V8`. The log is in [docs/evidence/unreal-source-check.log](docs/evidence/unreal-source-check.log). A negative control (one `static_assert(false)` added to one file) makes the check fail on that file only.
 
 **The Unreal code is not linked and not run.** No editor start, no automation test run, no video. Each line below states the design and the test intent until [docs/claims-ledger.md](docs/claims-ledger.md) marks it Verified.
 
