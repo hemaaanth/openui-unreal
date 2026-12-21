@@ -231,6 +231,7 @@ All 71 scripted edits (2 on the `Switch`, 69 on the `Slider`) happen before the 
 | Automation tests | `scripts/colab/test.sh` at `d183051`: `OPENUI_TESTS passed=10 failed=0`. The eight earlier tests plus `OpenUI.Slate.Controls` and `OpenUI.World.Globe`, run headless (Null RHI) | [unreal-globe.txt](docs/evidence/unreal-globe.txt) |
 | Globe video | `scripts/colab/capture.sh globe` at `d183051`: `OPENUI_CAPTURE_OK globe.mp4`, Vulkan on the NVIDIA L4. H.264, 1920 × 1080, 30 fps, 780 frames, 26.0 s | [globe.mp4](docs/media/globe.mp4), [unreal-globe.txt](docs/evidence/unreal-globe.txt) |
 | CI | 8 of 8 jobs pass at `d183051`. The core is unchanged | [run 50736629490](https://github.com/hemaaanth/openui-unreal/actions/runs/50736629490) |
+| Earlier demos | `capture.sh world`, `room` and `flat` at `d183051` all end with `OPENUI_CAPTURE_OK`. The new `world.mp4` and `flat.mp4` match the published files byte for byte (same SHA-256) | [unreal-globe-regression.txt](docs/evidence/unreal-globe-regression.txt) |
 How the demo is built:
 
 - The answer is a recorded file and the control edits are scripted, so the capture is reproducible. The station labels, the traffic numbers and the network are illustrative.
