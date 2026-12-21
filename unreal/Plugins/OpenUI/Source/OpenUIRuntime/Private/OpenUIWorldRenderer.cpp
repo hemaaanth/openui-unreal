@@ -166,6 +166,28 @@ namespace
 
 void UOpenUIWorldRenderer::Reconcile(const FValue& Root)
 {
+    // A null root is a real request to remove the current bindings.
+    PendingRoot = Root;
+    bPendingSnapshot = true;
+    FlushPending();
+}
+
+void UOpenUIWorldRenderer::FlushPending()
+{
+    if (bReconciling || !bPendingSnapshot) return;
+    TGuardValue<bool> Guard(bReconciling, true);
+    // Coalesce changes from Bind, Update and Unbind into one follow-up pass.
+    // If the follow-up also writes, resume on the next snapshot or tick.
+    for (int32 Pass = 0; Pass < 2 && bPendingSnapshot; ++Pass)
+    {
+        bPendingSnapshot = false;
+        const FValue Current = MoveTemp(PendingRoot);
+        ApplySnapshot(Current);
+    }
+}
+
+void UOpenUIWorldRenderer::ApplySnapshot(const FValue& Root)
+{
     TMap<FString, FValue> Values;
     TArray<FString> Order;
     Nodes.Reset();
@@ -241,6 +263,9 @@ void UOpenUIWorldRenderer::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 void UOpenUIWorldRenderer::Advance(float Seconds)
 {
+    if (bReconciling) return;
+    FlushPending();
+    TGuardValue<bool> Guard(bReconciling, true);
     for (const auto& Pair : Bindings) Pair.Value->Step(Seconds);
 }
 

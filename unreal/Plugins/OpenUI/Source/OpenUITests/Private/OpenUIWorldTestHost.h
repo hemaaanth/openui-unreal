@@ -13,6 +13,7 @@ class UOpenUIWorldTestHost : public UOpenUIWorldBinding
 public:
     int32 Updates = 0;
     bool bBound = false;
+    bool bRegistrationDeferred = false;
     bool bMoving = false;
     FString Message;
 
@@ -20,7 +21,16 @@ public:
     TObjectPtr<UOpenUIView> Panel;
 
     virtual void Bind_Implementation(const FOpenUIWorldNode& Node) override { bBound = true; }
-    virtual void Update_Implementation(const FOpenUIWorldNode& Node) override { ++Updates; }
+    virtual void Update_Implementation(const FOpenUIWorldNode& Node) override
+    {
+        ++Updates;
+        if (Node.Component == TEXT("Button") && Updates == 1)
+        {
+            // The title was visited before this button in the recorded answer.
+            Renderer->RegisterBinding(TEXT("CardHeader"), UOpenUIWorldTestHost::StaticClass());
+            bRegistrationDeferred = Renderer->FindBinding(TEXT("title")) == nullptr;
+        }
+    }
     virtual void Unbind_Implementation() override { bBound = false; }
 
     UFUNCTION()

@@ -125,6 +125,11 @@ private:
     UFUNCTION()
     void Route(const FString& Action, const FString& EventJson);
     void Reconcile(const TSharedPtr<FJsonValue>& Root);
+    void FlushPending();
+    void ApplySnapshot(const TSharedPtr<FJsonValue>& Root);
+    TSharedPtr<FJsonValue> PendingRoot;
+    bool bPendingSnapshot = false;
+    bool bReconciling = false;
 
     UPROPERTY(Transient)
     TObjectPtr<UOpenUIView> View;

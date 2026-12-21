@@ -25,6 +25,7 @@ struct FOpenUIWorldPart
     TSharedPtr<SBorder> Plate;
     FString LastCaption;
     FString TickLabel;
+    FString Unit;
     bool bHead = false;
     FName Anchor;
     int32 Index = 0;
@@ -44,6 +45,9 @@ class UOpenUISpatialBinding : public UOpenUIWorldBinding
 {
     GENERATED_BODY()
 public:
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="OpenUI|Charts")
+    double WarnAt = 80.;
+
     virtual void Update_Implementation(const FOpenUIWorldNode& Node) override;
     virtual void Unbind_Implementation() override;
     virtual void Step(float Seconds) override;

@@ -144,6 +144,9 @@ bool FOpenUIWorldFeedback::RunTest(const FString& Parameters)
     const auto Control = Panel->SlateView()->FindNode(TEXT("dispatch"));
     const auto Readout = Panel->SlateView()->FindNode(TEXT("range"));
     if (!TestTrue(TEXT("HUD and world share live nodes"), Host && Host->bBound && Metric && Control && Readout)) return false;
+    auto* Heading = Cast<UOpenUIWorldTestHost>(Spatial->FindBinding(TEXT("title")));
+    TestTrue(TEXT("Registration in Update converges after the pass"),
+        Host->bRegistrationDeferred && Host->Updates == 1 && Heading && Heading->bBound && Heading->Updates == 1);
     auto* Speech = Spatial->FindBinding(TEXT("log"));
     if (!TestTrue(TEXT("Mobile speech and metric"), Speech && Speech->ActorAt(0) && Metric->ActorAt(0) &&
         Spatial->IsMobileAnchor(Spatial->GetNode(TEXT("log")).Anchor))) return false;

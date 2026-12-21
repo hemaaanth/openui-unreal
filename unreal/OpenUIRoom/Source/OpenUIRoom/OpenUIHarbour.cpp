@@ -262,7 +262,10 @@ void AOpenUIHarbour::BuildTable()
             Shape({X-19+J*11,Lane,112}, {10,13,7}, J == 1 ? Copper : Hull);
     }
     Shape(Base-FVector(0,0,7), {61,61,11}, Ink, 0, true);
-    Shape(Base-FVector(0,0,1), {56,56,2}, Copper, 0, true);
+    // Recess the pad rim under a dark ring. The landing surface stays at Base.Z.
+    Shape(Base-FVector(0,0,1.25), {56,56,1.5}, Copper, 0, true);
+    Shape(Base-FVector(0,0,.4), {48,48,.4}, Ink, 0, true);
+    Shape(Base-FVector(0,0,.15), {44,44,.3}, Copper, 0, true);
     for (int32 I = 0; I < 3; ++I)
     {
         auto* Strip = NewObject<UStaticMeshComponent>(this);

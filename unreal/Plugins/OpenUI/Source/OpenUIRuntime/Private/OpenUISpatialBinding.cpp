@@ -109,12 +109,17 @@ void UOpenUISpatialBinding::Update_Implementation(const FOpenUIWorldNode& Node)
         {
             const auto Series = Renderer->GetNode(Node.ChildKeys[J]);
             const auto& Values = Array(Series.Props, TEXT("values"));
+            const FString Category = String(Series.Props, TEXT("category"));
+            int32 Slash = INDEX_NONE;
+            const FString Unit = Category.FindLastChar(TEXT('/'), Slash)
+                ? Category.Mid(Slash + 1).TrimStartAndEnd() : FString();
             for (int32 I = 0; I < FMath::Min(Labels.Num(), Values.Num()) && Count < 128; ++I)
             {
                 auto& Part = MakePart(Count++, bBars);
                 Part.Index = I;
                 Part.Series = J;
                 Part.TickLabel = Labels[I];
+                Part.Unit = Unit;
                 Part.bHead = I + 1 == Values.Num();
                 Part.Anchor = bBars ? OpenUIWorldName(Labels[I]) : FName(TEXT("Ribbon"));
                 Part.Offset = bBars ? (J - .5 * (Node.ChildKeys.Num() - 1)) * 17. : J * 9.;
@@ -209,7 +214,7 @@ void UOpenUISpatialBinding::Step(float Seconds)
         {
             const FLinearColor Palette[] = {Cyan, Amber, FLinearColor(.13f,.36f,1.f)};
             Tint = Palette[Part.Series % 3];
-            if (Part.Target >= 80.) Tint = FMath::Lerp(FMath::Lerp(Amber, Red, Alarm), Cyan, Clear);
+            if (Part.Target >= WarnAt) Tint = FMath::Lerp(FMath::Lerp(Amber, Red, Alarm), Cyan, Clear);
             At += FVector(0, Part.Offset, Part.Value * .5);
             Size = FVector(14., 14., FMath::Max(.1, FMath::Abs(Part.Value)));
             Power = FMath::Clamp(static_cast<float>(FMath::Abs(Part.Value)) * .018f, .01f, 1.6f);
@@ -233,9 +238,12 @@ void UOpenUISpatialBinding::Step(float Seconds)
                 Rotation = (Point - Last).Rotation();
             }
             SignAt = Point + FVector(0, 0, 11);
-            const FString Tick = Part.bHead ?
-                Part.TickLabel + TEXT("   /   ") + FString::FromInt(FMath::RoundToInt(Part.Value)) + TEXT(" kn") :
-                Part.TickLabel;
+            FString Tick = Part.TickLabel;
+            if (Part.bHead)
+            {
+                const FString Number = FString::FromInt(FMath::RoundToInt(Part.Value));
+                Tick = Part.Unit.IsEmpty() ? Number : Part.TickLabel + TEXT("   /   ") + Number + TEXT(" ") + Part.Unit;
+            }
             SetSign(Part, Tick, Part.bHead ? 57.f : 18.f);
             if (Part.Label) Part.Label->SetColorAndOpacity(FSlateColor(Gold));
             Last = Point;
