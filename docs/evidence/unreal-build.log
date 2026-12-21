@@ -1,4 +1,5 @@
 # Unreal plugin build. Colab L4 VM, Ubuntu 24.04, Epic prebuilt Linux editor 5.9.0 (changelist 61469031).
+# Engine Build.version on the VM: 5.9.0, changelist 61469031, branch ++UE5+Release-5.9.
 # Repo commit a2e18e0. Command: scripts/colab/build.sh. Date: 2026-12-21 00:34 UTC.
 # Paths are shortened: $UE_ROOT is the engine folder, $REPO is the repo clone.
 

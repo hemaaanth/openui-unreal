@@ -17,7 +17,7 @@ This preview is a small GIF (5 fps, 560 px wide) made from [docs/media/room.mp4]
 | --- | --- | --- |
 | C++20 core | 71 of 71 spec fixtures pass (59 Level 1, 12 Level 2) | [docs/conformance.md](docs/conformance.md), CI |
 | Differential oracle | 32,490 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
-| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546) |
+| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [run 50698525546](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546) at `6869882` (timings below), [run 50704228396](https://github.com/hemaaanth/openui-unreal/actions/runs/50704228396) at `efe84fa` (8 of 8 jobs). CI does not build Unreal |
 | Unreal 5.9 plugin and 3D room | Linux, UE 5.9.0: build and link pass (29 of 29 actions, four modules). 5 of 5 automation tests pass. Wall screen video and flat screen video captured on an NVIDIA L4. Not tested on macOS or Windows | [build log](docs/evidence/unreal-build.log), [test summary](docs/evidence/unreal-tests.txt), [capture log](docs/evidence/unreal-capture.txt), [room.mp4](docs/media/room.mp4), [flat.mp4](docs/media/flat.mp4), [docs/unreal.md](docs/unreal.md) |
 
 Every number in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
@@ -79,7 +79,7 @@ So 21,660 comparisons are C++ against JS. The other 10,830 check the reference a
 
 ## Unreal Engine 5.9
 
-See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. All results below come from one Colab L4 VM (Ubuntu 24.04) with Epic's prebuilt UE 5.9.0 Linux editor (changelist `61469031`).
+See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. The build, test and capture results below come from one Colab L4 VM (Ubuntu 24.04) with Epic's prebuilt UE 5.9.0 Linux editor (changelist `61469031`). The compile-only source check is a separate, earlier run against engine source headers.
 
 | Check | Result | Evidence |
 | --- | --- | --- |
