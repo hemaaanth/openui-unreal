@@ -1,0 +1,117 @@
+# World renderer: automation tests and video capture. Same VM and engine as unreal-world-build.log.
+# Repo commit 52cefc9. The stream is a recorded file. The input is scripted. No physical gamepad was used.
+# Engine log lines are cut to the markers this project prints, plus the test result lines.
+
+## Automation tests. Command: scripts/colab/test.sh. Null RHI (no pixels are checked).
+report=$REPO/out/unreal/report.gEy7Tu/index.json pending=0 editor_exit=1 forced_exit_after_testexit=yes
+OPENUI_TESTS passed=8 failed=0
+[2026.12.21-03.39.48:174][826]LogAutomationCommandLine: Display: Found 8 automation tests based on 'OpenUI.'
+[2026.12.21-03.39.48:234][829]LogAutomationController: Display: Test Completed. Result={Success} Name={Button} Path={OpenUI.Stream.Button}
+[2026.12.21-03.39.48:289][832]LogAutomationController: Display: Test Completed. Result={Success} Name={Continuity} Path={OpenUI.Stream.Continuity}
+[2026.12.21-03.39.48:674][835]LogAutomationController: Display: Test Completed. Result={Success} Name={Hero} Path={OpenUI.Stream.Hero}
+[2026.12.21-03.39.48:683][838]LogAutomationController: Display: Test Completed. Result={Success} Name={Recovery} Path={OpenUI.Stream.Recovery}
+[2026.12.21-03.39.48:687][841]LogAutomationController: Display: Test Completed. Result={Success} Name={Unknown} Path={OpenUI.Stream.Unknown}
+[2026.12.21-03.39.48:701][843]LogAutomationController: Display: Test Completed. Result={Success} Name={Feedback} Path={OpenUI.World.Feedback}
+[2026.12.21-03.39.48:705][845]LogAutomationController: Display: Test Completed. Result={Success} Name={Growth} Path={OpenUI.World.Growth}
+[2026.12.21-03.39.48:708][848]LogAutomationController: Display: Test Completed. Result={Success} Name={Placement} Path={OpenUI.World.Placement}
+[2026.12.21-03.39.48:710][849]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.21-03.39.48:710][849]LogCore: FUnixPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+STEP_DONE test rc=0 secs=20
+
+## GPU of the world capture. Command: scripts/colab/capture.sh world.
+LogVulkanRHI: Display: - DeviceName: NVIDIA L4
+LogVulkanRHI: Display: - API=1.4.312 (0x404138) Driver=0x911481c0 VendorId=0x10de
+LogVulkanRHI: Display: - DeviceID=0x27b8 Type=VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+OPENUI_GPU_PATH nvidia
+OPENUI_PROBE EGL
+
+## Bindings created from the stream (frame = script frame; video time = frame / 30)
+OPENUI_WORLD_SPAWN type=TextContent key=sector anchor=Quay frame=110
+OPENUI_WORLD_SPAWN type=Beacon key=alpha anchor=A1 frame=205
+OPENUI_WORLD_SPAWN type=Beacon key=bravo anchor=B2 frame=226
+OPENUI_WORLD_SPAWN type=Beacon key=charlie anchor=C3 frame=249
+OPENUI_WORLD_SPAWN type=Beacon key=delta anchor=D4 frame=270
+OPENUI_WORLD_SPAWN type=BarChart key=cargo anchor=None frame=291
+OPENUI_WORLD_SPAWN type=LineChart key=gust anchor=None frame=439
+OPENUI_WORLD_SPAWN type=Callout key=alert anchor=None frame=653
+OPENUI_WORLD_SPAWN type=Metric key=range anchor=Drone frame=688
+OPENUI_WORLD_SPAWN type=TextContent key=log anchor=Drone frame=787
+
+## World state at the nine still frames and two more script frames
+OPENUI_WORLD frame=15 bytes=0 bindings=0 bars=0 beacons=0 alert=nominal unit=idle
+OPENUI_WORLD frame=220 bytes=352 bindings=2 bars=0 beacons=1 alert=nominal unit=idle
+OPENUI_WORLD frame=295 bytes=496 bindings=6 bars=0 beacons=4 alert=nominal unit=idle
+OPENUI_WORLD frame=405 bytes=529 bindings=6 bars=4 beacons=4 alert=nominal unit=idle
+OPENUI_WORLD frame=575 bytes=694 bindings=7 bars=4 beacons=4 alert=nominal unit=idle
+OPENUI_WORLD frame=695 bytes=977 bindings=9 bars=4 beacons=4 alert=critical unit=idle
+OPENUI_WORLD frame=764 bytes=1183 bindings=9 bars=4 beacons=4 alert=critical unit=idle
+OPENUI_WORLD frame=790 bytes=1214 bindings=10 bars=4 beacons=4 alert=critical unit=moving
+OPENUI_WORLD frame=901 bytes=1260 bindings=10 bars=4 beacons=4 alert=critical unit=moving
+OPENUI_WORLD frame=1011 bytes=1307 bindings=10 bars=4 beacons=4 alert=resolved unit=arrived
+OPENUI_WORLD frame=1110 bytes=1322 bindings=10 bars=4 beacons=4 alert=resolved unit=arrived
+
+## Actions and gameplay feedback
+# tool_result lines are writes from the game to the OpenUI session with UOpenUIView::SetToolResult.
+# The log has 178 tool_result lines. The first, the first after dispatch, one mid-flight and the last are shown, in log order.
+OPENUI_WORLD_ACTION tool_result frame=-60 bytes=0 distance=360 alert=nominal
+OPENUI_WORLD_ACTION Dispatch frame=790 bytes=1214 target=D4
+OPENUI_WORLD_ACTION tool_result frame=829 bytes=1230 distance=359 alert=critical
+OPENUI_WORLD_ACTION tool_result frame=918 bytes=1267 distance=172 alert=critical
+OPENUI_WORLD_ACTION arrived frame=1011 bytes=1307
+OPENUI_WORLD_ACTION tool_result frame=1011 bytes=1307 distance=0 alert=resolved
+OPENUI_WORLD_ACTION ToAssistant frame=1011 bytes=1307 message=D4 inspected. Mooring secure.
+
+## Capture result
+OPENUI_START world
+OPENUI_START encode-world
+OPENUI_CAPTURE_OK $REPO/out/unreal/world.mp4
+STEP_DONE world rc=0 secs=465
+
+## Wall screen and flat screen at the same commit. Command: scripts/colab/capture.sh room, then flat.
+# The five OPENUI_SCRIPT markers and the action are the same as in unreal-capture.txt (first captures).
+OPENUI_ROOM recorded stream, scripted input, flat=0
+OPENUI_SCRIPT frame=665 focus=operator offset=608.0 bytes=1863
+OPENUI_SCRIPT frame=716 focus=watch offset=789.0 bytes=2016
+OPENUI_SCRIPT frame=746 focus=send offset=907.0 bytes=2106
+OPENUI_ACTION ToAssistant Draft a shift handoff from this briefing.
+OPENUI_SCRIPT frame=777 focus=send offset=992.0 bytes=2199
+OPENUI_SCRIPT frame=880 focus=send offset=1278.0 bytes=2470
+OPENUI_CAPTURE_OK $REPO/out/unreal/room.mp4
+STEP_DONE room rc=0 secs=295
+OPENUI_ROOM recorded stream, scripted input, flat=1
+OPENUI_SCRIPT frame=665 focus=operator offset=608.0 bytes=1863
+OPENUI_SCRIPT frame=716 focus=watch offset=789.0 bytes=2016
+OPENUI_SCRIPT frame=746 focus=send offset=907.0 bytes=2106
+OPENUI_ACTION ToAssistant Draft a shift handoff from this briefing.
+OPENUI_SCRIPT frame=777 focus=send offset=992.0 bytes=2199
+OPENUI_SCRIPT frame=880 focus=send offset=1278.0 bytes=2470
+OPENUI_CAPTURE_OK $REPO/out/unreal/flat.mp4
+STEP_DONE flat rc=0 secs=147
+
+## ffprobe
+# world.mp4
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=39.000000
+nb_frames=1170
+# room.mp4
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=32.000000
+nb_frames=960
+# flat.mp4
+codec_name=h264
+width=1920
+height=1080
+r_frame_rate=30/1
+duration=32.000000
+nb_frames=960
+
+## sha256 (room.mp4 and flat.mp4 here are the new captures on the VM; docs/media keeps the first captures)
+b24967bb4fbbb5ee148bc08227616f8011881a6160f45359cb21391eb351f5e8  world.mp4
+b18b611c1761de2c30bcb96825893e6f7ca83ae00dbfd90b216f908b39ea43ab  room.mp4
+13764070a3ac6537ac0c14f30834a97b5ab25ae7ffe1e7b33374c17eacd461b6  flat.mp4
