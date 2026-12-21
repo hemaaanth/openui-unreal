@@ -79,9 +79,13 @@ Use **Reset Stream** before replay. The **OpenUI Preview** editor tab reads the 
 
 ## Build and run
 
-**Source check — Pending.** After `Setup.sh`, run `UE_SRC=/content/ue-src/UnrealEngine UE_USER=uebuilder scripts/colab/source-check.sh`.
-This compiles the plugin and room against Unreal Engine 5.9 source headers.
-It does not link or run the project.
+**Source check passed on Colab (Ubuntu 24.04).** 16 of 16 translation units compiled against UE 5.9.0 source headers at `3eff677`.
+The check used UnrealBuildTool, UnrealHeaderTool and bundled Clang 20.1.8.
+No link, no editor run, no tests run, no video.
+After `Setup.sh`, run `UE_SRC=/content/ue-src/UnrealEngine UE_USER=uebuilder scripts/colab/source-check.sh`.
+
+On Colab, a cgroup path containing `/..` can crash the bundled .NET runtime.
+For this case, `common.sh` uses GCC to build a shim that gives Unreal processes a clean cgroup path and mount list.
 
 Run these commands from the repository root. Set `UE_ROOT` to the directory that contains `Engine`.
 Use a writable project checkout and an installed engine accessible to the build user.
