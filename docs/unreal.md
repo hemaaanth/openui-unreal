@@ -4,7 +4,9 @@ The target is the Epic prebuilt Linux editor. Run the sample uncooked with `-gam
 The sample reads a recorded OpenUI Lang answer from disk. It makes no model or network calls.
 Input is scripted. The camera and room are built in C++.
 
-## Verification status
+For the harbour table, see [the world renderer](world.md). It shares a session with the Slate panel.
+
+## Verification status for room and flat
 
 The build, tests and captures used Epic's prebuilt UE 5.9.0 Linux editor on a Colab L4 with Ubuntu 24.04.
 The engine `Build.version` reports branch `++UE5+Release-5.9` and changelist `61469031` ([build log header](evidence/unreal-build.log)).
@@ -140,7 +142,8 @@ Append `-OpenUIFlat` for the viewport version. The desktop view stays open when 
 
 `scripts/colab/test.sh` runs `OpenUI.` with `-game -nullrhi -unattended -nosplash -stdout`.
 It disables the room timeline so only the test controls focus.
-The tests use Slate virtual windows. They do not check pixels.
+The five `OpenUI.Stream` tests use Slate virtual windows. The three [world tests](world.md#check-the-result) use the game world.
+The current script requires at least eight passes. These tests do not check pixels.
 On Linux, the script accepts editor exit code 1 only with a passing report and a TestExit log entry confirming an empty queue.
 At `3196f33`, [the test summary](evidence/unreal-tests.txt) recorded `pending=0 editor_exit=1 forced_exit_after_testexit=yes`.
 The script returned 0 and printed `OPENUI_TESTS passed=5 failed=0`.
@@ -164,9 +167,9 @@ Use `OPENUI_FORCE_MESA=1 scripts/colab/capture.sh room` to select software rende
 There is no committed evidence of a run with the lavapipe fallback.
 The [capture run](evidence/unreal-capture.txt) at `a2e18e0` printed `OPENUI_GPU_PATH nvidia` and returned 0.
 
-`scripts/colab/capture.sh room` and `scripts/colab/capture.sh flat` run one mode each. The default runs both.
+`scripts/colab/capture.sh room` and `scripts/colab/capture.sh flat` run one mode each. The default runs both. For the harbour use `scripts/colab/capture.sh world`. Use `all` for all three modes.
 The command requests 1920 × 1080 on NVIDIA or 1280 × 720 with low settings on lavapipe.
-The timeline requests 960 frames at 30 ticks per second. It advances the recording by three bytes per tick after the opening hold.
+The room and flat timeline requests 960 frames at 30 ticks per second. It advances the recording by three bytes per tick after the opening hold.
 The script sends gamepad keys and text through Slate. The caption shows the recorded byte count and focus key.
 Unreal requests a PNG each tick and exits after capture. Flat mode includes the viewport UI.
 The script checks the frame sequence and uses FFmpeg to encode H.264.
