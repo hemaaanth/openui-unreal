@@ -3,8 +3,10 @@
 #include "Rendering/DrawElementTypes.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableText.h"
+#include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -254,6 +256,11 @@ public:
                 Editor->SetText(FText::FromString(Value.GetValue()));
             }
         }
+        else if (ComponentType == TEXT("Switch"))
+        {
+            if (Value.IsSet()) bOn = Value.GetValue().ToBool();
+            ShowSwitch();
+        }
         else if (ComponentType == TEXT("Select"))
         {
             Choices = Items;
@@ -268,7 +275,25 @@ public:
             Caption->SetText(FText::FromString(String(Props, TEXT("label"))));
         }
     }
+
+    bool SetControlValue(const FString& Value) override
+    {
+        if (ComponentType != TEXT("Switch") || !Edit) return false;
+        if (Value != TEXT("true") && Value != TEXT("false")) return false;
+        bOn = Value.ToBool();
+        ShowSwitch();
+        Edit(bOn ? TEXT("true") : TEXT("false"));
+        return true;
+    }
 private:
+    void ShowSwitch()
+    {
+        Fill = bOn ? Mint : FLinearColor(.085f, .16f, .25f);
+        Caption->SetColorAndOpacity(FSlateColor(bOn ? Night : Ink));
+        FString Display = String(Props, TEXT("label"));
+        if (Display.IsEmpty()) Display = String(Props, TEXT("name"));
+        Caption->SetText(FText::FromString(Display + (bOn ? TEXT("    On") : TEXT("    Off"))));
+    }
     void Changed(const FText& Text)
     {
         if (!bApplying && Edit) Edit(Text.ToString());
@@ -290,6 +315,7 @@ private:
     FReply Pressed()
     {
         if (ComponentType == TEXT("Button")) Click();
+        else if (ComponentType == TEXT("Switch")) SetControlValue(bOn ? TEXT("false") : TEXT("true"));
         else if (Choices.Num())
         {
             Selected = String(Choices[(Current + 1) % Choices.Num()]->Props, TEXT("value"));
@@ -307,6 +333,102 @@ private:
     FString Selected;
     int32 Current = INDEX_NONE;
     bool bApplying = false;
+    bool bOn = false;
+};
+
+class SRangeControl final : public SOpenUIComponent
+{
+public:
+    SLATE_BEGIN_ARGS(SRangeControl) {}
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments&, const FString& Name)
+    {
+        Caption = Label(17, Ink, true);
+        TSharedPtr<SWidget> Bar;
+        if (Name == TEXT("Slider"))
+        {
+            FocusTarget = SNew(SSlider)
+                .SliderBarColor(Muted).SliderHandleColor(Mint)
+                .Value_Lambda([this]() { return Fraction(); })
+                .StepSize_Lambda([this]() { return Step > 0 && High > Low ? Step / (High - Low) : .01f; })
+                .OnValueChanged(this, &SRangeControl::Dragged);
+            Bar = FocusTarget;
+        }
+        else
+        {
+            Bar = SNew(SProgressBar).FillColorAndOpacity(Mint)
+                .Percent_Lambda([this]() { return TOptional<float>(Fraction()); });
+        }
+
+        ChildSlot
+        [
+            SNew(SBorder).BorderImage(Rounded()).Padding(5)
+            .BorderBackgroundColor_Lambda([this]()
+                { return FSlateColor(FocusTarget && FocusTarget->HasKeyboardFocus() ? Gold : Panel); })
+            [
+                SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor(Night).Padding(FMargin(16, 10))
+                [
+                    SNew(SVerticalBox)
+                    + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Caption.ToSharedRef()]
+                    + SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(FocusTarget ? 24.f : 12.f)[Bar.ToSharedRef()]]
+                ]
+            ]
+        ];
+    }
+
+    void Apply(const FItems&, const TOptional<FString>& Value) override
+    {
+        Low = Step = 0;
+        High = 1;
+        Props->TryGetNumberField(TEXT("min"), Low);
+        Props->TryGetNumberField(TEXT("max"), High);
+        Props->TryGetNumberField(TEXT("step"), Step);
+        High = FMath::Max(Low, High);
+        if (Value.IsSet()) Amount = FCString::Atof(*Value.GetValue());
+        Amount = FMath::Clamp(Amount, Low, High);
+        RefreshCaption();
+    }
+
+    bool SetControlValue(const FString& Value) override
+    {
+        if (!FocusTarget || !Value.IsNumeric()) return false;
+        return Commit(FCString::Atof(*Value));
+    }
+
+private:
+    float Fraction() const { return High > Low ? (Amount - Low) / (High - Low) : 0.f; }
+
+    void RefreshCaption()
+    {
+        FString Display = String(Props, TEXT("label"));
+        if (Display.IsEmpty()) Display = String(Props, TEXT("name"));
+        if (!Display.IsEmpty()) Display += TEXT("    ");
+        Display += FString::SanitizeFloat(Amount, 0);
+        if (!FocusTarget) Display += TEXT(" / ") + FString::SanitizeFloat(High, 0);
+        Caption->SetText(FText::FromString(Display));
+    }
+
+    void Dragged(float Position)
+    {
+        Commit(Low + Position * (High - Low));
+    }
+
+    bool Commit(float Requested)
+    {
+        if (!Edit || !FMath::IsFinite(Requested) || High <= Low) return false;
+        Amount = FMath::Clamp(Requested, Low, High);
+        if (Step > 0)
+        {
+            Amount = FMath::Clamp(Low + FMath::RoundToFloat((Amount - Low) / Step) * Step, Low, High);
+        }
+        RefreshCaption();
+        Edit(FString::SanitizeFloat(Amount, 0));
+        return true;
+    }
+
+    TSharedPtr<STextBlock> Caption;
+    float Low = 0, High = 1, Step = 0, Amount = 0;
 };
 
 class SPlot final : public SOpenUIComponent
@@ -416,8 +538,10 @@ FOpenUIRegistry Builtins()
         Result.Add(Name, [](const FString& Kind) { return SNew(SGroup, Kind); });
     for (const auto* Name : {TEXT("Metric"), TEXT("Beacon"), TEXT("Callout"), TEXT("TextContent"), TEXT("CardHeader"), TEXT("Tag"), TEXT("Separator"), TEXT("SelectItem"), TEXT("Series")})
         Result.Add(Name, &Placeholder);
-    for (const auto* Name : {TEXT("Button"), TEXT("Input"), TEXT("Select")})
+    for (const auto* Name : {TEXT("Button"), TEXT("Input"), TEXT("Select"), TEXT("Switch")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SControl, Kind); });
+    for (const auto* Name : {TEXT("Slider"), TEXT("Progress")})
+        Result.Add(Name, [](const FString& Kind) { return SNew(SRangeControl, Kind); });
     Result.Add(TEXT("Col"), [](const FString& Kind) { return SNew(SColumn, Kind); });
     for (const auto* Name : {TEXT("BarChart"), TEXT("LineChart")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SPlot, Kind); });

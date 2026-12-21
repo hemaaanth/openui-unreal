@@ -63,6 +63,11 @@ void UOpenUIView::EndStream()
     OnStreamState.Broadcast(Received, true);
 }
 
+bool UOpenUIView::SetControlValue(const FString& NodeKey, const FString& Value)
+{
+    return SlateView()->SetControlValue(NodeKey, Value);
+}
+
 void UOpenUIView::Receive(const FString& Kind, const TSharedPtr<FJsonObject>& Event)
 {
     if (!Event) return;

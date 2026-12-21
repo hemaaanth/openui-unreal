@@ -205,15 +205,24 @@ void SOpenUIView::ApplyBranch(const FString& NodeKey, TSet<FString>& Seen, const
         for (const auto& Pair : Node->Props->Values) Collect(Pair.Value);
     }
 
+    // Stream and @Set values may be JSON numbers or booleans, even though
+    // the session's text-edit path and component Apply interface use strings.
+    auto Scalar = [](const FObject& Source, const TCHAR* Field) -> FString
+    {
+        const auto Data = Source ? Source->TryGetField(Field) : nullptr;
+        if (Data && Data->Type == EJson::Boolean) return Data->AsBool() ? TEXT("true") : TEXT("false");
+        if (Data && Data->Type == EJson::Number) return FString::SanitizeFloat(Data->AsNumber(), 0);
+        return String(Source, Field);
+    };
     TOptional<FString> Value;
     const auto Prop = Node->Props->TryGetField(TEXT("value"));
     const FString Binding = String(Object(Prop), TEXT("$binding"));
     if (!Binding.IsEmpty())
     {
-        Value = String(State, *Binding);
+        Value = Scalar(State, *Binding);
         bChanged = true;
     }
-    else if (Prop) Value = String(Node->Props, TEXT("value"));
+    else if (Prop) Value = Scalar(Node->Props, TEXT("value"));
     if (bChanged) Node->Apply(Items, Value);
 }
 
@@ -225,6 +234,12 @@ TSharedPtr<SOpenUIComponent> SOpenUIView::FindNode(const FString& NodeKey) const
 float SOpenUIView::ScrollOffset() const { return Scroller->GetScrollOffset(); }
 float SOpenUIView::ScrollLimit() const { return Scroller->GetScrollOffsetOfEnd(); }
 void SOpenUIView::ScrollTo(float Offset) { Scroller->SetScrollOffset(FMath::Max(0.f, Offset)); }
+
+bool SOpenUIView::SetControlValue(const FString& NodeKey, const FString& Value)
+{
+    const auto Node = FindNode(NodeKey);
+    return Node && Node->SetControlValue(Value);
+}
 
 bool SOpenUIView::FocusNode(const FString& NodeKey, bool bReveal)
 {

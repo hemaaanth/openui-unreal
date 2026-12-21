@@ -20,6 +20,9 @@ public:
     TFunction<void()> Click;
     TFunction<void(const FString&)> Edit;
 
+    // Scripted controls use the same commit handler as their Slate input.
+    virtual bool SetControlValue(const FString&) { return false; }
+
     // Called after all children in this batch have their new props.
     virtual void Apply(const TArray<TSharedPtr<SOpenUIComponent>>& Items,
                        const TOptional<FString>& BoundValue) = 0;
@@ -48,6 +51,7 @@ public:
     TSharedPtr<FJsonValue> GetSnapshotRoot() const { return SnapshotRoot; }
     void Reset();
     TSharedPtr<SOpenUIComponent> FindNode(const FString& NodeKey) const;
+    bool SetControlValue(const FString& NodeKey, const FString& Value);
     bool FocusNode(const FString& NodeKey, bool bReveal = true);
     FString FocusedKey() const;
     float ScrollOffset() const;
