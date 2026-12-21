@@ -16,6 +16,8 @@ This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about
 
 The second world demo is a globe. A `Switch` and a `Slider` in the streamed answer filter the routes and turn the globe while the answer is still arriving. This GIF (9 fps, 640 px wide, 2 times faster, from second 3) is made from [docs/media/globe.mp4](docs/media/globe.mp4), the full capture (26 s, 30 fps, 1920 × 1080).
 
+Watch with sound: [world-with-audio.mp4](docs/media/world-with-audio.mp4) and [globe-with-audio.mp4](docs/media/globe-with-audio.mp4). Each has the same video stream as the silent capture, plus a music and sound-effect track generated with [ElevenLabs](https://elevenlabs.io).
+
 ## Status
 
 | Part | State | Proof |
@@ -49,8 +51,6 @@ What the world renderer adds to a screen in the level:
 - A `Switch` and a `Slider` in the answer are bound to `$state`. An edit filters route arcs and turns a globe in the level in the same frame, while the stream is still arriving.
 
 Components: the Unreal renderers draw the 25 components of the [demo library](examples/shared/demo-library.json). Six of them are native Slate controls and data widgets added for the globe demo: `Slider`, `Switch`, `CheckBox`, `Tabs` (with `TabItem`), `Progress` and `PieChart`. The two world demos add 6 world components (`Metric`, `Beacon`, `Callout`, `Globe`, `GeoPin`, `RouteArc`). A game adds its own with a `UOpenUIWorldBinding` in Blueprint or C++.
-
-On 20 December 2026 at 22:42 ET the public entry list of the buildathon showed no other Unreal Engine entry.
 
 ## Quick start: terminal
 
@@ -286,4 +286,4 @@ Scope and requirements:
 
 ## License
 
-MIT. See [LICENSE](LICENSE). OpenUI fixtures and ported language logic come from [thesysdev/openui](https://github.com/thesysdev/openui) under MIT; see [NOTICE](NOTICE). Unreal Engine is a trademark of Epic Games, Inc. This project is not affiliated with Epic Games or Thesys.
+MIT. See [LICENSE](LICENSE). OpenUI fixtures and ported language logic come from [thesysdev/openui](https://github.com/thesysdev/openui) under MIT; see [NOTICE](NOTICE). The music and sound effects in `world-with-audio.mp4` and `globe-with-audio.mp4` were generated with ElevenLabs. Unreal Engine is a trademark of Epic Games, Inc. This project is not affiliated with Epic Games or Thesys.

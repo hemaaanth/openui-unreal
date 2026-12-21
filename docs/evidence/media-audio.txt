@@ -1,0 +1,33 @@
+# Videos with a sound track
+# world-with-audio.mp4 and globe-with-audio.mp4 are world.mp4 and globe.mp4 with an audio track added.
+# The video stream is copied without re-encoding. The stream MD5 values below show this.
+# Music and sound effects: generated with ElevenLabs.
+
+## world
+# ffprobe world-with-audio.mp4
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=39.000000|nb_frames=1170
+stream|codec_name=aac|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=39.000000|nb_frames=1830
+# video stream MD5 (ffmpeg -map 0:v -c copy -f md5)
+world.mp4            MD5=da7ba640a767e40855ab623c09d1d467
+world-with-audio.mp4 MD5=da7ba640a767e40855ab623c09d1d467
+# audio level (ffmpeg volumedetect)
+mean_volume: -15.3 dB
+max_volume: -1.8 dB
+# sha256
+b24967bb4fbbb5ee148bc08227616f8011881a6160f45359cb21391eb351f5e8  world.mp4
+f8965828f5bc3837f013761176f1102740661688ea1a9bcb4d7b0f2beb805998  world-with-audio.mp4
+
+## globe
+# ffprobe globe-with-audio.mp4
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|duration=26.000000|nb_frames=780
+stream|codec_name=aac|sample_rate=48000|channels=2|r_frame_rate=0/0|duration=26.000000|nb_frames=1220
+# video stream MD5 (ffmpeg -map 0:v -c copy -f md5)
+globe.mp4            MD5=10f4a71fb336d7471fe3d47b0e2d5785
+globe-with-audio.mp4 MD5=10f4a71fb336d7471fe3d47b0e2d5785
+# audio level (ffmpeg volumedetect)
+mean_volume: -15.6 dB
+max_volume: -1.8 dB
+# sha256
+84651404526dd2a05c7b746d1ba776d911e603c2f45d9486155d4e9df42b4a2d  globe.mp4
+a0e4de6af6c590b740eb8fc5a29c4c5192f70f81a90d171457d12de2ea20bb03  globe-with-audio.mp4
+
