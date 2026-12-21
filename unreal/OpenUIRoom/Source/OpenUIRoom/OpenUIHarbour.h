@@ -57,6 +57,7 @@ private:
     int32 LaunchFrame = -1;
     int32 Remaining = 360;
     FVector Landing = FVector::ZeroVector;
+    float Dolly = 0;
     float Alarm = 0;
     float Clear = 0;
     bool bReported = false;

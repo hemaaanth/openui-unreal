@@ -33,7 +33,7 @@ namespace Harbour
 {
     const FLinearColor Hull(.105f, .17f, .25f), Foam(.75f, .84f, .86f), Ink(.012f, .024f, .049f);
     const FLinearColor Copper(.83f, .32f, .06f), Ice(.025f, .59f, .95f), Signal(1.f, .032f, .008f);
-    const FVector Base(-80, -153, 113);
+    const FVector Base(-80, -117, 113);
     constexpr float Step = 1.f / 30.f;
 
     double Ease(double T)
@@ -192,8 +192,8 @@ void AOpenUIHarbour::BuildTable()
     Shape({114,0,104}, {40,410,8}, Hull);
     Shape({94,0,108.5}, {2,410,1}, Copper);
     Anchor(TEXT("Ribbon"), {112,-141,133});
-    Anchor(TEXT("Quay"), {-111,96,102});
-    Anchor(TEXT("Launch"), {-110,-148,102});
+    Anchor(TEXT("Quay"), {-116,-15,102});
+    Anchor(TEXT("Launch"), {-116,107,102});
     const TCHAR* Codes[] = {TEXT("A1"), TEXT("B2"), TEXT("C3"), TEXT("D4")};
     for (int32 I = 0; I < 4; ++I)
     {
@@ -344,8 +344,11 @@ void AOpenUIHarbour::UpdateScene()
     const double Heading = .41 * FMath::Cos(T * 3.89);
     const FVector Front(FMath::Cos(Heading), FMath::Sin(Heading), 0);
     const FVector Right(-Front.Y, Front.X, 0);
-    const double Flight = LaunchFrame >= 0 ? Ease((Frame - LaunchFrame) / 73.) : 0.;
-    const double Push = Alarm * (.92 - .53 * Flight);
+    // Push toward D4 on alarm. Pull wide before takeoff so the launch pad
+    // stays inside the left edge, then follow the last leg of the flight.
+    Dolly = FMath::FInterpConstantTo(Dolly, Spatial->Alert == TEXT("critical") ? 1.f : 0.f, Step, .53f);
+    const double Approach = LaunchFrame >= 0 ? Ease((Frame - LaunchFrame - 90) / 120.) : 0.;
+    const double Push = Ease(Dolly) * (.9 - .86 * Ease((Frame - 705.) / 82.) + .43 * Approach);
     const double Pitch = .59 + .095 * FMath::Sin(T * 4.) - .12 * Push;
     const double Distance = 635. - 57. * FMath::Sin(T * PI) - 146. * Push;
     const FVector Center = FVector(0, 0, 121) + (Spatial->ResolveAnchor(TEXT("D4")) - FVector(0,0,113)) * (.58 * Push);
@@ -446,7 +449,7 @@ void AOpenUIHarbour::Tick(float DeltaSeconds)
     Fly();
     UpdateScene();
     Spatial->Advance(Harbour::Step);
-    const FString Readout = bReported ? TEXT("D4 CLEAR    /    ToAssistant") :
+    const FString Readout = bReported ? TEXT("SCRIPTED    /    D4 CLEAR    /    ToAssistant") :
         FString::Printf(TEXT("RECORDED   /   SCRIPTED INPUT      %d B"), Position);
     Status->SetText(FText::FromString(Readout));
     const TCHAR* Unit = LaunchFrame < 0 ? TEXT("idle") : Remaining ? TEXT("moving") : TEXT("arrived");
