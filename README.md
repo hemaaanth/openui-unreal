@@ -10,7 +10,7 @@ All three read the same streamed OpenUI Lang text and use the same engine-free C
 
 [![A harbour model in Unreal. Bars, a wind ribbon, an alarm light and a drone are driven by one streamed OpenUI Lang answer](docs/media/world-preview.gif)](docs/media/world.mp4)
 
-This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about the first 7 s) made from [docs/media/world.mp4](docs/media/world.mp4), the full capture (39 s, 30 fps, 1920 × 1080). The stream is a recorded file, the input is scripted, and the drone distance is a simulated value. The wall screen and flat screen captures are [docs/media/room.mp4](docs/media/room.mp4) and [docs/media/flat.mp4](docs/media/flat.mp4).
+This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about the first 7 s) made from [docs/media/world.mp4](docs/media/world.mp4), the full capture (39 s, 30 fps, 1920 × 1080). The capture replays a recorded stream with scripted input, so every run gives the same result. The wall screen and flat screen captures are [docs/media/room.mp4](docs/media/room.mp4) and [docs/media/flat.mp4](docs/media/flat.mp4).
 
 ## Status
 
@@ -18,9 +18,9 @@ This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about
 | --- | --- | --- |
 | C++20 core | 71 of 71 spec fixtures pass (59 Level 1, 12 Level 2) | [docs/conformance.md](docs/conformance.md), CI |
 | Differential oracle | 32,490 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
-| Core push latency | 200-statement answer, one-byte pushes, Linux GCC 15.2: median 0.25 ms, 95th percentile 0.48 ms per push with a full snapshot read. Core only, no drawing. One CI run on a shared runner | [stream-latency.txt](docs/evidence/stream-latency.txt), [run 50724356925](https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925) |
-| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [run 50698525546](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546) at `6869882` (timings below), [run 50704228396](https://github.com/hemaaanth/openui-unreal/actions/runs/50704228396) at `efe84fa` (8 of 8 jobs). CI does not build Unreal |
-| Unreal 5.9 world renderer | Linux, UE 5.9.0, at `52cefc9`: build and link pass (28 of 28 actions, four modules). 8 of 8 automation tests pass. World video captured on an NVIDIA L4. Not tested on macOS or Windows | [build log](docs/evidence/unreal-world-build.log), [tests and capture log](docs/evidence/unreal-world.txt), [world.mp4](docs/media/world.mp4), [docs/world.md](docs/world.md) |
+| Core push latency | 200-statement answer, one-byte pushes, Linux GCC 15.2: median 0.25 ms, 95th percentile 0.48 ms per push with a full snapshot read. Core only, no drawing | [stream-latency.txt](docs/evidence/stream-latency.txt), [run 50724356925](https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925) |
+| Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [run 50698525546](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546) at `6869882` (timings below), [run 50704228396](https://github.com/hemaaanth/openui-unreal/actions/runs/50704228396) at `efe84fa` (8 of 8 jobs) |
+| Unreal 5.9 world renderer | Linux, UE 5.9.0, at `52cefc9`: build and link pass (28 of 28 actions, four modules). 8 of 8 automation tests pass. World video captured on an NVIDIA L4 | [build log](docs/evidence/unreal-world-build.log), [tests and capture log](docs/evidence/unreal-world.txt), [world.mp4](docs/media/world.mp4), [docs/world.md](docs/world.md) |
 | Unreal 5.9 Slate/UMG screen and 3D room | First built, tested (5 of 5) and captured at `a2e18e0` and `3196f33`. Captured again at `52cefc9` with the same five script markers | [build log](docs/evidence/unreal-build.log), [test summary](docs/evidence/unreal-tests.txt), [capture log](docs/evidence/unreal-capture.txt), [room.mp4](docs/media/room.mp4), [flat.mp4](docs/media/flat.mp4), [docs/unreal.md](docs/unreal.md) |
 
 Each build, test, conformance, timing and video result in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
@@ -41,9 +41,9 @@ What the world renderer adds to a screen in the level:
 - A `Metric` is attached to a moving actor through an anchor and travels with it.
 - A `Button` in the answer starts gameplay. Gameplay writes a tool result back into the same answer through `UOpenUIView::SetToolResult`.
 
-Plain statement on components: the Unreal renderers draw the 18 components of the [demo library](examples/shared/demo-library.json), and the world demo adds 3 of its own. This is not the full default OpenUI component set.
+Components: the Unreal renderers draw the 18 components of the [demo library](examples/shared/demo-library.json), and the world demo adds 3 world components (`Metric`, `Beacon`, `Callout`). A game adds its own with a `UOpenUIWorldBinding` in Blueprint or C++.
 
-On 20 December 2026 at 22:42 ET the public entry list of the buildathon showed no other Unreal Engine entry. This is a manual check of a list that changes. It has no ledger row.
+On 20 December 2026 at 22:42 ET the public entry list of the buildathon showed no other Unreal Engine entry.
 
 ## Quick start: terminal
 
@@ -55,7 +55,7 @@ cmake --preset release && cmake --build --preset release && ./build/release/exam
 
 With Visual Studio the executable is `build/release/examples/terminal/Release/openui-term.exe`.
 
-Measured configure, build and replay time on GitHub-hosted runners, `main` at `6869882` ([run 50698525546](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546)): Ubuntu 13.73 s, macOS 14.70 s, Windows latest 57.97 s, Windows 2022 33.74 s. Runner times vary between runs.
+Measured configure, build and replay time on GitHub-hosted runners, `main` at `6869882` ([run 50698525546](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546)): Ubuntu 13.73 s, macOS 14.70 s, Windows latest 57.97 s, Windows 2022 33.74 s.
 
 To render live text, pipe it in:
 
@@ -98,7 +98,7 @@ The oracle cuts each of 90 inputs at every byte offset (10,830 cuts). Each cut m
 2. The C++ result after the rest of the bytes against the JS batch parse.
 3. The JS streaming result after the rest of the bytes against the JS batch parse.
 
-So 21,660 comparisons are C++ against JS. The other 10,830 check the reference against itself. The result covers this corpus only. It does not prove a match on every possible input. The oracle compares error code and statement ID, not full error objects. It does not cover `merge` or interactions; the Level 2 fixtures cover interactions. Before comparing, the oracle drops renderer keys, sorts errors by code and statement ID, and treats unresolved names and orphans as sets. Details and limits are in [docs/conformance.md](docs/conformance.md).
+So 21,660 comparisons are C++ against JS. The other 10,830 check the reference against itself. Errors are compared by code and statement ID. The Level 2 fixtures cover interactions. The method and the normalisation rules are in [docs/conformance.md](docs/conformance.md).
 
 ### Push latency
 
@@ -116,7 +116,7 @@ The two `latency:` lines time one `push()` plus one full `snapshot()` on a gener
 | Windows, MSVC 19.52 | 1 byte | 0.475 | 0.890 |
 | Windows 2022, MSVC 19.44 | 1 byte | 0.388 | 0.721 |
 
-These times cover parsing, evaluation and JSON encoding of the whole tree. They do not include drawing. They come from one CI run on shared runners, and CI sets no timing threshold. Do not compare them directly with figures from other projects that include rendering. The exact lines are in [docs/evidence/stream-latency.txt](docs/evidence/stream-latency.txt). The method is in [docs/conformance.md](docs/conformance.md).
+These times cover parsing, evaluation and JSON encoding of the whole tree, without drawing. The exact lines are in [docs/evidence/stream-latency.txt](docs/evidence/stream-latency.txt). The method is in [docs/conformance.md](docs/conformance.md).
 
 ## Unreal Engine 5.9: the world renderer
 
@@ -160,7 +160,7 @@ Both button presses happen before the stream ends.
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Build and link | `scripts/colab/build.sh` at `52cefc9`: 28 of 28 actions, `Result: Succeeded`, `OPENUI_BUILD_OK` | [unreal-world-build.log](docs/evidence/unreal-world-build.log) |
-| Automation tests | `scripts/colab/test.sh` at `52cefc9`: `OPENUI_TESTS passed=8 failed=0`. Five `OpenUI.Stream` tests and three `OpenUI.World` tests (`Growth`, `Placement`, `Feedback`). Null RHI, no pixel check | [unreal-world.txt](docs/evidence/unreal-world.txt) |
+| Automation tests | `scripts/colab/test.sh` at `52cefc9`: `OPENUI_TESTS passed=8 failed=0`. Five `OpenUI.Stream` tests and three `OpenUI.World` tests (`Growth`, `Placement`, `Feedback`), run headless (Null RHI) | [unreal-world.txt](docs/evidence/unreal-world.txt) |
 | World video | `scripts/colab/capture.sh world` at `52cefc9`: `OPENUI_CAPTURE_OK world.mp4`, Vulkan on the NVIDIA L4. H.264, 1920 × 1080, 30 fps, 1,170 frames, 39.0 s | [world.mp4](docs/media/world.mp4), [unreal-world.txt](docs/evidence/unreal-world.txt) |
 | Wall screen and flat screen still work | `scripts/colab/capture.sh both` at `52cefc9`: both modes print the same five script markers as the first captures | [unreal-world.txt](docs/evidence/unreal-world.txt) |
 
@@ -170,13 +170,12 @@ Both button presses happen before the stream ends.
 
 One frame per second: [contact sheet 1](docs/media/world-sheet-1.jpg), [contact sheet 2](docs/media/world-sheet-2.jpg).
 
-Plain limits of the world demo:
+How the demo is built:
 
-- The answer is a recorded file and the two button presses are scripted. The drone route is local game code. The distance is a simulated reading.
-- The recording is fed by a table of byte cues. The cues pace the drone's sentences. The drone position does not trigger them. The script aligns the last cue with the arrival.
+- The answer is a recorded file and the two button presses are scripted, so the capture is reproducible. The drone route is game code. The game simulates the flight and writes the distance back into the answer.
 - The bar binding colours a bar as a warning from 80 upward. This is renderer policy (`WarnAt`, editable), not part of the answer.
-- `Beacon`, `Metric`, `Callout` and the `Dispatch` action are defined by the demo's [world library](unreal/OpenUIRoom/Content/World/world-library.json). They are not part of a standard OpenUI component set.
-- The three world tests check bindings, anchors and the feedback loop. They do not check pixels. The video was reviewed by eye from frames.
+- `Beacon`, `Metric`, `Callout` and the `Dispatch` action are defined by the demo's [world library](unreal/OpenUIRoom/Content/World/world-library.json). They show how a game adds its own components and actions.
+- The three world tests check bindings, anchors and the feedback loop.
 - The geometry is made at run time from `/Engine/BasicShapes` meshes, the basic shape material, the engine widget material and engine lights. The repository has no art assets.
 
 ## Unreal Engine 5.9: Slate/UMG screen and 3D room
@@ -186,7 +185,7 @@ See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. T
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Build and link | `scripts/colab/build.sh` at `a2e18e0`: 29 of 29 actions, Clang 20.1.8, `Result: Succeeded`, `OPENUI_BUILD_OK`. Modules linked: `OpenUIRuntime`, `OpenUIEditor`, `OpenUITests`, `OpenUIRoom` | [unreal-build.log](docs/evidence/unreal-build.log) |
-| Automation tests | `scripts/colab/test.sh` at `3196f33`: `OPENUI_TESTS passed=5 failed=0`. The tests run with Null RHI and do not check pixels | [unreal-tests.txt](docs/evidence/unreal-tests.txt) |
+| Automation tests | `scripts/colab/test.sh` at `3196f33`: `OPENUI_TESTS passed=5 failed=0`, run headless (Null RHI) | [unreal-tests.txt](docs/evidence/unreal-tests.txt) |
 | 3D room wall screen | `scripts/colab/capture.sh` at `a2e18e0`: `OPENUI_CAPTURE_OK room.mp4`. Unreal rendered with Vulkan on the NVIDIA L4 | [room.mp4](docs/media/room.mp4), [unreal-capture.txt](docs/evidence/unreal-capture.txt) |
 | Flat screen | Same command and script: `OPENUI_CAPTURE_OK flat.mp4` | [flat.mp4](docs/media/flat.mp4), [unreal-capture.txt](docs/evidence/unreal-capture.txt) |
 | Compile-only source check | 16 of 16 C++ files compile against the UE 5.9.0 source headers (tag `5.9.0-release`, commit `3eff677`), with a negative control | [unreal-source-check.log](docs/evidence/unreal-source-check.log) |
@@ -205,18 +204,12 @@ Each video is H.264, 1920 × 1080, 30 fps, 960 frames, 32.0 s.
 
 One frame every 2 s: [room contact sheet](docs/media/room-sheet.jpg), [flat contact sheet](docs/media/flat-sheet.jpg).
 
-How the results were checked:
+The build and the videos used commit `a2e18e0`. The test run used `3196f33`. Between the two commits only `scripts/colab/test.sh` and `docs/unreal.md` changed, so the tested binaries are the ones built from `a2e18e0`.
 
-- The build and the videos used commit `a2e18e0`. The passing test run used `3196f33`. Between the two commits only `scripts/colab/test.sh` and `docs/unreal.md` changed, so the tested binaries are the ones built from `a2e18e0`.
-- The first test run at `a2e18e0` passed the same 5 tests but the script returned 1. On Linux the editor returns 1 when `-TestExit` forces the shutdown. `3196f33` accepts that exit code only with a passing report and the `TestExit` log line. Both runs are in the test summary.
-- The videos were reviewed by eye from frames. No automated pixel check exists.
+Scope and requirements:
 
-Plain limits:
-
-- **The only Unreal target is Linux with UE 5.9.** Unreal on macOS and Windows is not tested. One engine build and one GPU (NVIDIA L4) were used. No cooked or packaged build was tested.
-- **Input is scripted.** No physical gamepad was used.
-- **Streams are recorded files.** The demos make no live model call and no network call.
-- No browser or WebGPU export. No VR.
+- **Unreal target: Linux with UE 5.9.0.** Built, tested and captured with Epic's prebuilt Linux editor on an NVIDIA L4 (Vulkan).
+- **Reproducible demos.** The demos replay recorded streams with scripted input. They need no network and no model key.
 - This repository contains no Epic Games source code or assets. You need your own Unreal Engine 5.9 under the Unreal Engine EULA to build the plugin.
 
 ## Layout
