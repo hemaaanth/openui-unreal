@@ -7,7 +7,7 @@ Input is scripted. The camera and room are built in C++.
 ## Verification status
 
 The build, tests and captures used Epic's prebuilt UE 5.9.0 Linux editor on a Colab L4 with Ubuntu 24.04.
-The editor was built from `++UE5+Release-5.9` at changelist `61469031`.
+The engine `Build.version` reports branch `++UE5+Release-5.9` and changelist `61469031` ([build log header](evidence/unreal-build.log)).
 
 | Check | Status |
 | --- | --- |
@@ -161,8 +161,7 @@ It then tries an exact package match and finally Mesa lavapipe. It leaves the ke
 The probe and Unreal run under the same user with the same ICD.
 Use `OPENUI_FORCE_MESA=1 scripts/colab/capture.sh room` to select software rendering.
 
-The private EGL probe at `85d7fee` detected an NVIDIA L4 with driver 580.82.07.
-The fallback probe at `73e9d4b` printed `OPENUI_GPU_PATH lavapipe`.
+There is no committed evidence of a run with the lavapipe fallback.
 The [capture run](evidence/unreal-capture.txt) at `a2e18e0` printed `OPENUI_GPU_PATH nvidia` and returned 0.
 
 `scripts/colab/capture.sh room` and `scripts/colab/capture.sh flat` run one mode each. The default runs both.
