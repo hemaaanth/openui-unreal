@@ -32,11 +32,12 @@ Each row is one claim made in the README or the submission. "Checked by" says wh
 
 | # | Claim | Evidence | Checked by | State |
 | --- | --- | --- | --- | --- |
-| U1 | Plugin compiles against UE 5.9 on Linux | `scripts/colab/build.sh` prints `OPENUI_BUILD_OK` | — | Pending |
+| U0 | All 16 C++ files of the plugin and room compile against UE 5.9.0 source headers (compile-only; no link, no run) | `scripts/colab/source-check.sh` prints `OPENUI_SRCCHECK_OK files=16` on Colab (Ubuntu 24.04) at repo `a33950e`, engine `5.9.0-release` `3eff677`, UnrealBuildTool + UnrealHeaderTool, bundled Clang 20.1.8, `-Wall -Werror`. Log: [evidence/unreal-source-check.log](evidence/unreal-source-check.log). Negative control: `static_assert(false)` in `OpenUIWidgets.cpp` gives `rc=6` for that file and `rc=0` for the other 15 | Coordinator, 2 runs (`0e19343` with manual setup, `a33950e` from clean scripts) | Verified |
+| U1 | Plugin builds and links against UE 5.9 on Linux | `scripts/colab/build.sh` prints `OPENUI_BUILD_OK` | — | Pending. Needs a built engine |
 | U2 | Automation tests pass | `OPENUI_TESTS passed=N failed=0` | — | Pending |
 | U3 | 3D room wall screen video | `OPENUI_CAPTURE_OK room.mp4`, GPU path stated | — | Pending |
 | U4 | Flat screen video | `OPENUI_CAPTURE_OK flat.mp4` | — | Pending |
 | U5 | Scripted input keeps focus, typed text and scroll position while streaming | Automation test names and video time codes | — | Pending |
-| U6 | No Epic source or assets in the repository | File audit of `unreal/` | — | Pending |
+| U6 | No Epic source or assets in the repository | File audit of `unreal/` and `scripts/`: no Epic copyright text, no `.uasset` or `.umap` files; the room loads only `/Engine/BasicShapes` meshes from the user's own engine at run time | Coordinator audit and independent review (R2) | Verified by audit |
 
 Not claimed: Unreal on macOS or Windows, a physical gamepad test, live model calls, browser or WebGPU export, VR.

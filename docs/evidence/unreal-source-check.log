@@ -1,0 +1,61 @@
+Setting up bundled DotNet SDK
+
+Rebuilding: UnrealBuildTool assembly not found
+Building UnrealBuildTool...
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.34
+Publishing UnrealBuildTool...
+
+Setting up bundled DotNet SDK
+Running command : dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll OpenUIRoomEditor Linux Development -Project=$REPO/unreal/OpenUIRoom/OpenUIRoom.uproject -FileList=$REPO/out/unreal/source-check-files.txt -ActionTypeFilter=Compile -ForceHeaderGeneration -NoUBTMakefiles -NoHotReload -NoEngineChanges -NoPCH -NoSharedPCH -NoUBA -NoCache -NoXGE -NoFASTBuild -NoSNDBS -WaitMutex
+Log file: $UE_SRC/Engine/Programs/UnrealBuildTool/Log.txt
+Determining max actions to execute in parallel (6 physical cores, 12 logical cores)
+  Executing up to 6 processes, one per physical core
+Using 'git status' to determine working set for adaptive non-unity build ($UE_SRC).
+UbaStorageServer - FileMapping backing: memfd
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Creating makefile for OpenUIRoomEditor (command line arguments changed)
+UHT compiled-in object format Default
+UHT processed OpenUIRoomEditor in 6.6865684 seconds (0 generated files written)
+Building OpenUIRoomEditor...
+===== Toolchain Information =====
+Using ISPC compiler ($UE_SRC/Engine/Source/ThirdParty/Intel/ISPC/bin/Linux/ispc)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20240919, LLVM 18.1.6)
+Using Clang compiler 20.1.8 ($UE_SRC/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++)
+  clang version 20.1.8 (github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: $UE_SRC/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin
+Using Clang archiver ($UE_SRC/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/llvm-ar)
+  LLVM (http://llvm.org/):   LLVM version 20.1.8   Optimized build.
+Using toolchain located at '$UE_SRC/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu'
+Using bundled libc++ standard C++ library.
+Compressing debug files
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 16 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 52.96 GB physical, 13.65 GB/26.48 GB committed
+  UBA Storage capacity 40 GB
+[1/16] Compile OpenUIRoom.cpp [NoUba]
+[2/16] Compile OpenUIRuntimeModule.cpp [NoUba]
+[3/16] Compile OpenUISession.cpp [NoUba]
+[4/16] Compile builtins.cpp [NoUba]
+[5/16] Compile evaluate.cpp [NoUba]
+[6/16] Compile OpenUIEditorModule.cpp [NoUba]
+[7/16] Compile OpenUIView.cpp [NoUba]
+[8/16] Compile validation.cpp [NoUba]
+[9/16] Compile OpenUIWidgets.cpp [NoUba]
+[10/16] Compile parser.cpp [NoUba]
+[11/16] Compile session.cpp [NoUba]
+[12/16] Compile SOpenUIView.cpp [NoUba]
+[13/16] Compile value.cpp [NoUba]
+[14/16] Compile OpenUITestsModule.cpp [NoUba]
+[15/16] Compile OpenUIRoomMode.cpp [NoUba]
+[16/16] Compile OpenUIAutomation.cpp [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 29.82 seconds
+Output binary: $UE_SRC/Engine/Binaries/Linux/UnrealEditor
+
+Result: Succeeded
+Trace written to file $UE_SRC/Engine/Programs/UnrealBuildTool/Trace.uba with size 10.0kb
