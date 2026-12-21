@@ -1,0 +1,389 @@
+{
+  "id": "globe",
+  "version": "1.0.0",
+  "root": "Stack",
+  "schema": {
+    "properties": {
+      "Stack": {
+        "$ref": "#/$defs/Stack"
+      },
+      "CardHeader": {
+        "$ref": "#/$defs/CardHeader"
+      },
+      "TextContent": {
+        "$ref": "#/$defs/TextContent"
+      },
+      "Globe": {
+        "$ref": "#/$defs/Globe"
+      },
+      "GeoPin": {
+        "$ref": "#/$defs/GeoPin"
+      },
+      "RouteArc": {
+        "$ref": "#/$defs/RouteArc"
+      },
+      "Slider": {
+        "$ref": "#/$defs/Slider"
+      },
+      "Switch": {
+        "$ref": "#/$defs/Switch"
+      },
+      "CheckBox": {
+        "$ref": "#/$defs/CheckBox"
+      },
+      "Tabs": {
+        "$ref": "#/$defs/Tabs"
+      },
+      "TabItem": {
+        "$ref": "#/$defs/TabItem"
+      },
+      "Progress": {
+        "$ref": "#/$defs/Progress"
+      },
+      "PieChart": {
+        "$ref": "#/$defs/PieChart"
+      }
+    },
+    "$defs": {
+      "Stack": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "column"
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "none",
+              "xs",
+              "s",
+              "m",
+              "l",
+              "xl",
+              "2xl"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch",
+              "baseline"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between",
+              "around",
+              "evenly"
+            ]
+          },
+          "wrap": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "children"
+        ]
+      },
+      "CardHeader": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          }
+        },
+        "required": []
+      },
+      "TextContent": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "default",
+              "large",
+              "small-heavy",
+              "large-heavy"
+            ]
+          },
+          "anchor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "Globe": {
+        "type": "object",
+        "properties": {
+          "rotation": {
+            "type": "number"
+          },
+          "features": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "rotation",
+          "features"
+        ]
+      },
+      "GeoPin": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "label",
+          "status"
+        ]
+      },
+      "RouteArc": {
+        "type": "object",
+        "properties": {
+          "fromLat": {
+            "type": "number"
+          },
+          "fromLon": {
+            "type": "number"
+          },
+          "toLat": {
+            "type": "number"
+          },
+          "toLon": {
+            "type": "number"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromLat",
+          "fromLon",
+          "toLat",
+          "toLon",
+          "visible",
+          "kind"
+        ]
+      },
+      "Slider": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "min",
+          "max"
+        ]
+      },
+      "Switch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CheckBox": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Tabs": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/TabItem"
+            }
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "TabItem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "value",
+          "label",
+          "content"
+        ]
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "PieChart": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "values"
+        ]
+      }
+    }
+  },
+  "components": {
+    "Stack": {
+      "signature": "Stack(children: any[], direction?: \"row\" | \"column\", gap?: string, align?: string, justify?: string, wrap?: boolean)"
+    },
+    "CardHeader": {
+      "signature": "CardHeader(title?: string, subtitle?: string)"
+    },
+    "TextContent": {
+      "signature": "TextContent(text: string, size?: string, anchor?: string)"
+    },
+    "Globe": {
+      "signature": "Globe(rotation: number, features: Component[])"
+    },
+    "GeoPin": {
+      "signature": "GeoPin(lat: number, lon: number, label: string, status: string)"
+    },
+    "RouteArc": {
+      "signature": "RouteArc(fromLat: number, fromLon: number, toLat: number, toLon: number, visible: boolean, kind: string)"
+    },
+    "Slider": {
+      "signature": "Slider(name: string, min: number, max: number, step?: number, value?: $binding<number>, label?: string)"
+    },
+    "Switch": {
+      "signature": "Switch(name: string, label?: string, value?: $binding<boolean>)"
+    },
+    "CheckBox": {
+      "signature": "CheckBox(name: string, label?: string, value?: $binding<boolean>)"
+    },
+    "Tabs": {
+      "signature": "Tabs(items: TabItem[], value?: $binding<string>)"
+    },
+    "TabItem": {
+      "signature": "TabItem(value: string, label: string, content: Component[])"
+    },
+    "Progress": {
+      "signature": "Progress(value: number, max?: number, label?: string)"
+    },
+    "PieChart": {
+      "signature": "PieChart(labels: string[], values: number[], title?: string)"
+    }
+  }
+}

@@ -21,7 +21,7 @@ From the repository root, run the following command on a desktop.
 For headless capture, run `scripts/colab/capture.sh world`.
 The script requests 1,170 frames at 30 fps for a 39 second video.
 It saves `world.mp4`, `world.log` and nine PNG stills under `out/unreal`.
-Use `all` for room, flat and world. Use `both` for room and flat.
+Use `all` for room, flat, world and globe. Use `both` for room and flat.
 
 The [stage](../unreal/OpenUIRoom/Source/OpenUIRoom/OpenUIHarbour.cpp) advances the recording by byte ranges.
 It slows down over chart numbers so the first digit can move a bar.
@@ -154,3 +154,23 @@ In the capture log, `OPENUI_WORLD_SPAWN` identifies a binding.
 Inspect the frames for readability, shadows and motion. The script checks the events and frame files only.
 
 The world mode targets the Linux UE 5.9 editor. Physical gamepad input, VR, packaged builds and other platforms are outside this check.
+
+## Run the globe
+
+Use `-OpenUIGlobe` in place of `-OpenUIWorld`, or run `scripts/colab/capture.sh globe`.
+The script requests 780 frames at 30 fps for a 26 second clip. It saves `globe.mp4` and seven PNG stills.
+
+The [game module](../unreal/OpenUIRoom/Source/OpenUIRoom/OpenUIGlobeBindings.cpp) supplies three bindings.
+`Globe` turns a lit sphere with a grid and a simplified map. Its children turn with it.
+`GeoPin` places a station by latitude and longitude. `RouteArc` raises a path above a great circle.
+The labels, traffic and network are illustrative.
+
+The [recording](../unreal/OpenUIRoom/Content/World/globe.oui) drives both Slate and the world.
+At frames 365 and 430 scripted input switches the relay links off and on.
+From frame 470 the script moves the longitude slider east, then back west while the briefing streams.
+Both edits use `SetControlValue`. The core stores edits as text.
+The stream converts `$lon` to a number and checks `$routes` for Boolean or text values.
+These expressions set rotation, visibility and the progress count.
+
+`OpenUI.World.Globe` checks the switch, slider, actor positions and identity across more chunks with Null RHI.
+The capture log records the edits under `OPENUI_SCRIPT` and the actor state under `OPENUI_WORLD`.

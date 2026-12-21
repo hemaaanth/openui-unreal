@@ -29,6 +29,10 @@ public:
     UFUNCTION(BlueprintCallable, Category="OpenUI")
     void ResetStream();
 
+    // Use the node key, e.g. "gain" for gain = Slider(...).
+    UFUNCTION(BlueprintCallable, Category="OpenUI")
+    bool SetControlValue(const FString& NodeKey, const FString& Value);
+
     UPROPERTY(BlueprintAssignable, Category="OpenUI")
     FOpenUIMessage OnToAssistant;
     UPROPERTY(BlueprintAssignable, Category="OpenUI")

@@ -20,6 +20,12 @@ public:
     TFunction<void()> Click;
     TFunction<void(const FString&)> Edit;
 
+    // Scripted controls use the same commit handler as their Slate input.
+    virtual bool SetControlValue(const FString&) { return false; }
+
+    virtual bool StepControl(int32) { return false; }
+    virtual bool HasControlFocus() const { return FocusTarget && FocusTarget->HasKeyboardFocus(); }
+
     // Called after all children in this batch have their new props.
     virtual void Apply(const TArray<TSharedPtr<SOpenUIComponent>>& Items,
                        const TOptional<FString>& BoundValue) = 0;
@@ -39,6 +45,8 @@ public:
     SLATE_END_ARGS()
 
     void Construct(const FArguments& Args);
+    // UMG hosts can install project factories before the first chunk.
+    void RegisterComponent(const FString& Type, FOpenUIFactory Factory) { Registry.Add(Type, MoveTemp(Factory)); }
     void SetLibraryJson(const FString& LibraryJson);
     void SetToolResult(const FString& Tool, const FString& Json);
     void PushChunk(TConstArrayView<uint8> Bytes);
@@ -48,6 +56,7 @@ public:
     TSharedPtr<FJsonValue> GetSnapshotRoot() const { return SnapshotRoot; }
     void Reset();
     TSharedPtr<SOpenUIComponent> FindNode(const FString& NodeKey) const;
+    bool SetControlValue(const FString& NodeKey, const FString& Value);
     bool FocusNode(const FString& NodeKey, bool bReveal = true);
     FString FocusedKey() const;
     float ScrollOffset() const;

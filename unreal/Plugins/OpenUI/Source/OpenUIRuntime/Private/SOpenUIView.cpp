@@ -175,7 +175,7 @@ void SOpenUIView::ApplyBranch(const FString& NodeKey, TSet<FString>& Seen, const
     auto Node = FindNode(NodeKey);
     if (!Node || Seen.Contains(NodeKey)) return;
     Seen.Add(NodeKey);
-    if (Node->FocusTarget) FocusOrder.Add(NodeKey);
+    const int32 FocusIndex = FocusOrder.Num();
     FItems Items;
     bool bChanged = Dirty.Contains(NodeKey);
     auto AddItem = [&](const FValue& Ref)
@@ -205,16 +205,27 @@ void SOpenUIView::ApplyBranch(const FString& NodeKey, TSet<FString>& Seen, const
         for (const auto& Pair : Node->Props->Values) Collect(Pair.Value);
     }
 
+    // Stream and @Set values may be JSON numbers or booleans, even though
+    // the session's text-edit path and component Apply interface use strings.
+    auto Scalar = [](const FObject& Source, const TCHAR* Field) -> FString
+    {
+        const auto Data = Source ? Source->TryGetField(Field) : nullptr;
+        if (Data && Data->Type == EJson::Boolean) return Data->AsBool() ? TEXT("true") : TEXT("false");
+        if (Data && Data->Type == EJson::Number) return FString::SanitizeFloat(Data->AsNumber(), 0);
+        return String(Source, Field);
+    };
     TOptional<FString> Value;
     const auto Prop = Node->Props->TryGetField(TEXT("value"));
     const FString Binding = String(Object(Prop), TEXT("$binding"));
     if (!Binding.IsEmpty())
     {
-        Value = String(State, *Binding);
+        Value = Scalar(State, *Binding);
         bChanged = true;
     }
-    else if (Prop) Value = String(Node->Props, TEXT("value"));
+    else if (Prop) Value = Scalar(Node->Props, TEXT("value"));
     if (bChanged) Node->Apply(Items, Value);
+    // Tabs only have a focus target once their first header is available.
+    if (Node->FocusTarget) FocusOrder.Insert(NodeKey, FocusIndex);
 }
 
 TSharedPtr<SOpenUIComponent> SOpenUIView::FindNode(const FString& NodeKey) const
@@ -226,10 +237,19 @@ float SOpenUIView::ScrollOffset() const { return Scroller->GetScrollOffset(); }
 float SOpenUIView::ScrollLimit() const { return Scroller->GetScrollOffsetOfEnd(); }
 void SOpenUIView::ScrollTo(float Offset) { Scroller->SetScrollOffset(FMath::Max(0.f, Offset)); }
 
+bool SOpenUIView::SetControlValue(const FString& NodeKey, const FString& Value)
+{
+    const auto Node = FindNode(NodeKey);
+    return Node && Node->SetControlValue(Value);
+}
+
 bool SOpenUIView::FocusNode(const FString& NodeKey, bool bReveal)
 {
     auto Node = FindNode(NodeKey);
     if (!Node || !Node->FocusTarget) return false;
+    // Inactive tab pages stay mounted, but must not receive gamepad focus.
+    for (TSharedPtr<SWidget> Parent = Node; Parent; Parent = Parent->GetParentWidget())
+        if (!Parent->GetVisibility().IsVisible()) return false;
     if (!FSlateApplication::Get().SetKeyboardFocus(Node->FocusTarget, EFocusCause::Navigation)) return false;
     if (bReveal) Scroller->ScrollDescendantIntoView(Node, false, EDescendantScrollDestination::IntoView, 24);
     return true;
@@ -239,7 +259,7 @@ FString SOpenUIView::FocusedKey() const
 {
     for (const auto& Id : FocusOrder)
     {
-        if (Nodes[Id]->FocusTarget->HasKeyboardFocus()) return Id;
+        if (Nodes[Id]->HasControlFocus()) return Id;
     }
     return {};
 }
@@ -251,9 +271,17 @@ FReply SOpenUIView::OnPreviewKeyDown(const FGeometry& Geometry, const FKeyEvent&
     const bool bBack = Button == EKeys::Gamepad_DPad_Up || Button == EKeys::Gamepad_DPad_Left;
     if ((bNext || bBack) && !FocusOrder.IsEmpty())
     {
+        const FString Key = FocusedKey();
+        if (Button == EKeys::Gamepad_DPad_Left || Button == EKeys::Gamepad_DPad_Right)
+        {
+            const auto Control = FindNode(Key);
+            if (Control && Control->StepControl(bNext ? 1 : -1)) return FReply::Handled();
+        }
         const int32 Count = FocusOrder.Num();
-        const int32 Index = FocusOrder.IndexOfByKey(FocusedKey());
-        FocusNode(FocusOrder[(Index + Count + (bNext ? 1 : -1)) % Count]);
+        const int32 Index = FocusOrder.IndexOfByKey(Key);
+        const int32 Start = Index == INDEX_NONE && bBack ? 0 : Index;
+        for (int32 Offset = 1; Offset <= Count; ++Offset)
+            if (FocusNode(FocusOrder[(Start + Count + (bNext ? Offset : -Offset)) % Count])) break;
         return FReply::Handled();
     }
     if (Button == EKeys::Gamepad_RightShoulder || Button == EKeys::Gamepad_LeftShoulder)

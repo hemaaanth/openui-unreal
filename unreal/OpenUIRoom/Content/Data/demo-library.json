@@ -19,6 +19,13 @@
       "Input": { "$ref": "#/$defs/Input" },
       "Select": { "$ref": "#/$defs/Select" },
       "SelectItem": { "$ref": "#/$defs/SelectItem" },
+      "Slider": { "$ref": "#/$defs/Slider" },
+      "Switch": { "$ref": "#/$defs/Switch" },
+      "Progress": { "$ref": "#/$defs/Progress" },
+      "Tabs": { "$ref": "#/$defs/Tabs" },
+      "TabItem": { "$ref": "#/$defs/TabItem" },
+      "PieChart": { "$ref": "#/$defs/PieChart" },
+      "CheckBox": { "$ref": "#/$defs/CheckBox" },
       "Button": { "$ref": "#/$defs/Button" },
       "Tag": { "$ref": "#/$defs/Tag" },
       "Separator": { "$ref": "#/$defs/Separator" }
@@ -89,6 +96,12 @@
                 { "$ref": "#/$defs/BarChart" },
                 { "$ref": "#/$defs/LineChart" },
                 { "$ref": "#/$defs/Form" },
+                { "$ref": "#/$defs/Slider" },
+                { "$ref": "#/$defs/Switch" },
+                { "$ref": "#/$defs/Progress" },
+                { "$ref": "#/$defs/Tabs" },
+                { "$ref": "#/$defs/PieChart" },
+                { "$ref": "#/$defs/CheckBox" },
                 { "$ref": "#/$defs/Button" },
                 { "$ref": "#/$defs/Buttons" },
                 { "$ref": "#/$defs/Tag" },
@@ -304,6 +317,9 @@
           "input": {
             "anyOf": [
               { "$ref": "#/$defs/Input" },
+              { "$ref": "#/$defs/Slider" },
+              { "$ref": "#/$defs/Switch" },
+              { "$ref": "#/$defs/CheckBox" },
               { "$ref": "#/$defs/Select" }
             ]
           },
@@ -418,6 +434,71 @@
           "value",
           "label"
         ]
+      },
+      "Slider": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "step": { "type": "number" },
+          "value": { "type": "number" },
+          "label": { "type": "string" }
+        },
+        "required": ["name", "min", "max"]
+      },
+      "Switch": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "label": { "type": "string" },
+          "value": { "type": "boolean" }
+        },
+        "required": ["name"]
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "number" },
+          "max": { "type": "number" },
+          "label": { "type": "string" }
+        },
+        "required": ["value"]
+      },
+      "Tabs": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/$defs/TabItem" } },
+          "value": { "type": "string" }
+        },
+        "required": ["items"]
+      },
+      "TabItem": {
+        "type": "object",
+        "properties": {
+          "value": { "type": "string" },
+          "label": { "type": "string" },
+          "content": { "type": "array" }
+        },
+        "required": ["value", "label", "content"]
+      },
+      "PieChart": {
+        "type": "object",
+        "properties": {
+          "labels": { "type": "array", "items": { "type": "string" } },
+          "values": { "type": "array", "items": { "type": "number" } },
+          "title": { "type": "string" }
+        },
+        "required": ["labels", "values"]
+      },
+      "CheckBox": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "label": { "type": "string" },
+          "value": { "type": "boolean" }
+        },
+        "required": ["name"]
       },
       "Button": {
         "type": "object",
@@ -554,6 +635,13 @@
     "Input": { "signature": "Input(name: string, placeholder?: string, type?: \"text\" | \"email\" | \"password\" | \"number\" | \"url\", rules?: {}, value?: $binding<string>)" },
     "Select": { "signature": "Select(name: string, items: SelectItem[], placeholder?: string, rules?: {}, value?: $binding<string>, size?: \"small\" | \"medium\" | \"large\")" },
     "SelectItem": { "signature": "SelectItem(value: string, label: string)" },
+    "Slider": { "signature": "Slider(name: string, min: number, max: number, step?: number, value?: $binding<number>, label?: string)" },
+    "Switch": { "signature": "Switch(name: string, label?: string, value?: $binding<boolean>)" },
+    "Progress": { "signature": "Progress(value: number, max?: number, label?: string)" },
+    "Tabs": { "signature": "Tabs(items: TabItem[], value?: $binding<string>)" },
+    "TabItem": { "signature": "TabItem(value: string, label: string, content: Component[])" },
+    "PieChart": { "signature": "PieChart(labels: string[], values: number[], title?: string)" },
+    "CheckBox": { "signature": "CheckBox(name: string, label?: string, value?: $binding<boolean>)" },
     "Button": { "signature": "Button(label: string, action?: ActionExpression, variant?: \"primary\" | \"secondary\" | \"tertiary\", type?: \"normal\" | \"destructive\", size?: string)" },
     "Tag": { "signature": "Tag(text: string, icon?: any, size?: \"sm\" | \"md\" | \"lg\", variant?: string)" },
     "Separator": { "signature": "Separator(orientation?: \"horizontal\" | \"vertical\", decorative?: boolean)" }

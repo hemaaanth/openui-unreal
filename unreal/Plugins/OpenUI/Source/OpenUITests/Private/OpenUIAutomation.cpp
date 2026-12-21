@@ -10,6 +10,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Widgets/Input/SEditableText.h"
+#include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SVirtualWindow.h"
 
@@ -171,6 +172,95 @@ bool FOpenUIButton::RunTest(const FString&)
     Fixture.View->Reset();
     Fixture.Feed(FirstHalf);
     TestTrue(TEXT("Reset recreates the same keys"), Fixture.View->FindNode(TEXT("send")).IsValid());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FOpenUISlateControls, "OpenUI.Slate.Controls", TestContexts)
+bool FOpenUISlateControls::RunTest(const FString&)
+{
+    FOpenUIFixture Fixture;
+    if (!Fixture.Init(*this)) return false;
+    const auto View = Fixture.View;
+    Fixture.Feed(
+        TEXT("$gain = 10\n$enabled = false\n$page = \"one\"\n$confirmed = false\n")
+        TEXT("root = Stack([gain, toggle, meter, pages, pie, summary, report, reset, tail])\n")
+        TEXT("gain = Slider(\"gain\", 0, 100, 5, $gain, \"Gain\")\n")
+        TEXT("toggle = Switch(\"enabled\", \"Enabled\", $enabled)\n")
+        TEXT("meter = Progress($gain, 100, \"Level\")\n")
+        TEXT("pages = Tabs([first, second], $page)\n")
+        TEXT("first = TabItem(\"one\", \"Overview\", [TextContent(\"Ready\")])\n")
+        TEXT("second = TabItem(\"two\", \"Review\", [approval])\n")
+        TEXT("approval = CheckBox(\"confirmed\", \"Confirmed\", $confirmed)\n")
+        TEXT("pie = PieChart([\"East\", \"West\"], [3, 2], \"Traffic\")\n")
+        TEXT("summary = TextContent(\"Gain \" + $gain + \" / \" + $enabled)\n")
+        TEXT("report = Button(\"Report\", @ToAssistant(\"Report\"))\n")
+        TEXT("reset = Button(\"Reset\", Action([@Set($gain, 25), @Set($enabled, false), @Set($page, \"one\")]))\n"));
+
+    const auto Gain = View->FindNode(TEXT("gain"));
+    const auto Toggle = View->FindNode(TEXT("toggle"));
+    const auto Meter = View->FindNode(TEXT("meter"));
+    const auto Pages = View->FindNode(TEXT("pages"));
+    const auto First = View->FindNode(TEXT("first"));
+    const auto Second = View->FindNode(TEXT("second"));
+    const auto Approval = View->FindNode(TEXT("approval"));
+    const auto Pie = View->FindNode(TEXT("pie"));
+    const auto Summary = View->FindNode(TEXT("summary"));
+    const auto Report = View->FindNode(TEXT("report"));
+    const auto Reset = View->FindNode(TEXT("reset"));
+    if (!TestTrue(TEXT("Slider, Switch, CheckBox and Tabs are interactive"),
+        Gain && Gain->FocusTarget && Toggle && Toggle->FocusTarget && Approval && Approval->FocusTarget &&
+        Pages && Pages->FocusTarget)) return false;
+    if (!TestTrue(TEXT("Progress, PieChart, both tab pages and test actions exist"),
+        Meter && Pie && First && Second && Summary && Report && Reset && View->VisibleWarning().IsEmpty())) return false;
+    TestTrue(TEXT("First page only"), First->GetVisibility().IsVisible() && !Second->GetVisibility().IsVisible());
+    TestFalse(TEXT("Collapsed page cannot receive focus"), View->FocusNode(TEXT("approval"), false));
+
+    const auto Slider = StaticCastSharedPtr<SSlider>(Gain->FocusTarget);
+    if (!TestTrue(TEXT("Slider takes focus"), View->FocusNode(TEXT("gain"), false))) return false;
+    Fixture.Press(EKeys::Gamepad_DPad_Right);
+    Fixture.Layout();
+    TestTrue(TEXT("D-pad advances by one step"), Slider->HasKeyboardFocus() && FMath::IsNearlyEqual(Slider->GetValue(), .15f));
+    TestTrue(TEXT("Set slider during stream"), View->SetControlValue(TEXT("gain"), TEXT("64")));
+    TestTrue(TEXT("Switch on during stream"), View->SetControlValue(TEXT("toggle"), TEXT("true")));
+    Fixture.Feed(TEXT("tail = TextContent(\"Still streaming\")\n"));
+    TestTrue(TEXT("Focused slider stays mounted and snaps to 65"), View->FindNode(TEXT("gain")) == Gain &&
+        Gain->FocusTarget == Slider && Slider->HasKeyboardFocus() && FMath::IsNearlyEqual(Slider->GetValue(), .65f));
+    FString Display;
+    TestTrue(TEXT("Dependent text updates"), Summary->Props->TryGetStringField(TEXT("text"), Display) &&
+        Display == TEXT("Gain 65 / true"));
+    TestTrue(TEXT("Progress follows slider"), Meter->Props->TryGetStringField(TEXT("value"), Display) && Display == TEXT("65"));
+
+    TestTrue(TEXT("Focus tab strip"), View->FocusNode(TEXT("pages"), false));
+    const auto Header = Pages->FocusTarget;
+    TestFalse(TEXT("Unknown tab rejected"), View->SetControlValue(TEXT("pages"), TEXT("missing")));
+    TestTrue(TEXT("Choose second tab"), View->SetControlValue(TEXT("pages"), TEXT("two")));
+    TestTrue(TEXT("Page switches in place"), !First->GetVisibility().IsVisible() && Second->GetVisibility().IsVisible() &&
+        View->FocusedKey() == TEXT("pages") && Header->HasKeyboardFocus());
+    TestTrue(TEXT("Check box"), View->SetControlValue(TEXT("approval"), TEXT("true")));
+    View->EndStream();
+    Fixture.Layout();
+    Report->Click();
+    const TSharedPtr<FJsonObject>* State = nullptr;
+    if (!TestTrue(TEXT("Report contains session state"), Fixture.LastEvent &&
+        Fixture.LastEvent->TryGetObjectField(TEXT("formState"), State))) return false;
+    FString Stored;
+    TestTrue(TEXT("Slider state"), (*State)->TryGetStringField(TEXT("$gain"), Stored) && Stored == TEXT("65"));
+    TestTrue(TEXT("Switch state"), (*State)->TryGetStringField(TEXT("$enabled"), Stored) && Stored == TEXT("true"));
+    TestTrue(TEXT("Tabs state"), (*State)->TryGetStringField(TEXT("$page"), Stored) && Stored == TEXT("two"));
+    TestTrue(TEXT("CheckBox state"), (*State)->TryGetStringField(TEXT("$confirmed"), Stored) && Stored == TEXT("true"));
+
+    TestTrue(TEXT("Refocus slider"), View->FocusNode(TEXT("gain"), false));
+    Reset->Click();
+    Fixture.Layout();
+    TestTrue(TEXT("@Set preserves slider identity and focus"), Gain->FocusTarget == Slider &&
+        Slider->HasKeyboardFocus() && FMath::IsNearlyEqual(Slider->GetValue(), .25f));
+    TestTrue(TEXT("@Set restores first page"), First->GetVisibility().IsVisible() && !Second->GetVisibility().IsVisible());
+    TestTrue(TEXT("@Set refreshes text"), Summary->Props->TryGetStringField(TEXT("text"), Display) &&
+        Display == TEXT("Gain 25 / false"));
+    TestTrue(TEXT("Focus switch"), View->FocusNode(TEXT("toggle"), false));
+    Fixture.Press(EKeys::Gamepad_FaceButton_Bottom);
+    TestTrue(TEXT("Switch toggles from the @Set value"), Summary->Props->TryGetStringField(TEXT("text"), Display) &&
+        Display == TEXT("Gain 25 / true"));
     return true;
 }
 
