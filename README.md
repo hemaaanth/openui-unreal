@@ -1,5 +1,27 @@
 # openui-unreal
 
+**One streamed OpenUI Lang answer builds a working 3D scene in Unreal Engine 5.9.** Native Slate widgets and world actors appear while the bytes arrive. No webview. No JavaScript runtime.
+
+[![A harbour model in Unreal. Bars, a wind ribbon, an alarm light and a drone are driven by one streamed OpenUI Lang answer](docs/media/world-preview.gif)](docs/media/world.mp4)
+
+[![A lit globe in Unreal with stations and route arcs. A Slate switch and slider in the streamed answer filter the routes and turn the globe](docs/media/globe-preview.gif)](docs/media/globe.mp4)
+
+**What changes live, before the stream ends.** In the globe demo a native Slate `Switch` hides six relay arcs (9 of 9 routes become 3 of 9) and brings them back. A native Slate `Slider` then turns the globe from −24° to 84° and back to −9°. All 71 scripted edits arrive before the last byte of the answer. In the harbour demo a `Button` press dispatches a drone, and the game writes the drone distance back into the same answer.
+
+- **One streamed answer builds a working 3D scene.** Chart values grow into lit bars, a metric travels with a moving drone and an alert turns a berth light red.
+- **Interact while the answer is still arriving.** A native Slate switch filters route arcs and a slider turns the globe before the stream ends.
+- **71 of 71 upstream language fixtures pass.** The engine-free C++20 core also matches the reference runtime `@openuidev/lang-core@1.3.0` in 32,490 differential comparisons, with 0 mismatches.
+- **Native from parser to pixels.** The same C++ core drives terminal output, Slate/UMG screens and Unreal world actors, without a webview or a JavaScript runtime.
+- **Evidence you can re-run.** The repository has the automation tests, the captured Unreal footage, the build logs and a repeatable differential oracle.
+
+## Judge guide: three steps
+
+1. **Watch, with sound.** [world-with-audio.mp4](docs/media/world-with-audio.mp4) (39 s, the harbour) and [globe-with-audio.mp4](docs/media/globe-with-audio.mp4) (26 s, the globe). In the globe video the switch goes off at 12.2 s and the slider moves from 15.7 s. The byte counter at the top of the Slate panel shows that the answer is still arriving.
+2. **Check the language.** [tools/oracle/report.json](tools/oracle/report.json) has the 32,490 comparisons against the reference runtime, with 0 mismatches. [docs/conformance.md](docs/conformance.md) has the 71 fixtures.
+3. **Check the engine run.** [docs/evidence/unreal-globe.txt](docs/evidence/unreal-globe.txt) has the 10 of 10 automation tests and every scripted edit with its frame and byte offset. Every other result has a row in the [claims ledger](docs/claims-ledger.md).
+
+## Three renderers, one core
+
 OpenUI Lang 1.3.0 in C++20, with no engine dependency, and three renderers built on it:
 
 1. **An Unreal Engine 5.9 world renderer (built, tested and captured on Linux).** One streamed OpenUI Lang answer drives real 3D actors. `BarChart` values grow as lit bars on the piers of a harbour model. A `LineChart` draws a wind ribbon above the quay. A `Callout` turns the light at one berth red. A `Button` press dispatches a drone. The game writes the drone distance back into the answer, and the drone carries the streamed text with it. The same session also feeds a small Slate panel.
@@ -8,15 +30,11 @@ OpenUI Lang 1.3.0 in C++20, with no engine dependency, and three renderers built
 
 All three read the same streamed OpenUI Lang text and use the same engine-free C++20 core. No webview and no JavaScript runtime is involved.
 
-[![A harbour model in Unreal. Bars, a wind ribbon, an alarm light and a drone are driven by one streamed OpenUI Lang answer](docs/media/world-preview.gif)](docs/media/world.mp4)
+The harbour preview at the top is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about the first 7 s) made from [docs/media/world.mp4](docs/media/world.mp4), the full capture (39 s, 30 fps, 1920 × 1080). The capture replays a recorded stream with scripted input, so every run gives the same result. The wall screen and flat screen captures are [docs/media/room.mp4](docs/media/room.mp4) and [docs/media/flat.mp4](docs/media/flat.mp4).
 
-This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about the first 7 s) made from [docs/media/world.mp4](docs/media/world.mp4), the full capture (39 s, 30 fps, 1920 × 1080). The capture replays a recorded stream with scripted input, so every run gives the same result. The wall screen and flat screen captures are [docs/media/room.mp4](docs/media/room.mp4) and [docs/media/flat.mp4](docs/media/flat.mp4).
+The globe preview is a GIF (9 fps, 640 px wide, 2 times faster, from second 3) made from [docs/media/globe.mp4](docs/media/globe.mp4), the full capture (26 s, 30 fps, 1920 × 1080).
 
-[![A lit globe in Unreal with stations and route arcs. A Slate switch and slider in the streamed answer filter the routes and turn the globe](docs/media/globe-preview.gif)](docs/media/globe.mp4)
-
-The second world demo is a globe. A `Switch` and a `Slider` in the streamed answer filter the routes and turn the globe while the answer is still arriving. This GIF (9 fps, 640 px wide, 2 times faster, from second 3) is made from [docs/media/globe.mp4](docs/media/globe.mp4), the full capture (26 s, 30 fps, 1920 × 1080).
-
-Watch with sound: [world-with-audio.mp4](docs/media/world-with-audio.mp4) and [globe-with-audio.mp4](docs/media/globe-with-audio.mp4). Each has the same video stream as the silent capture, plus a music and sound-effect track generated with [ElevenLabs](https://elevenlabs.io).
+[world-with-audio.mp4](docs/media/world-with-audio.mp4) and [globe-with-audio.mp4](docs/media/globe-with-audio.mp4) have the same video stream as the silent captures, plus a music and sound-effect track generated with [ElevenLabs](https://elevenlabs.io).
 
 ## Status
 
