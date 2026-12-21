@@ -118,6 +118,8 @@ Append `-OpenUIFlat` for the viewport version. The desktop view stays open when 
 `scripts/colab/test.sh` runs `OpenUI.` with `-game -nullrhi -unattended -nosplash -stdout`.
 It disables the room timeline so only the test controls focus.
 The tests use Slate virtual windows. They do not check pixels.
+On Linux, exit code 1 requires a passing report and a TestExit log entry confirming an empty queue.
+It records the exit code and the reason in `tests.txt`.
 
 | Test under `OpenUI.Stream` | Assertions |
 | --- | --- |
