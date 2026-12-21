@@ -9,17 +9,23 @@ progress tests "$log" run_ue timeout -k 30s "${OPENUI_TEST_TIMEOUT:-20m}" "$edit
     -NoP4 -NoCrashDialog -ExecCmds="Automation RunTests OpenUI." \
     -TestExit="Automation Test Queue Empty" "-ReportExportPath=$report" || status=$?
 summary="$output/tests.txt"
-if ! python3 - "$report/index.json" "$status" >"$summary" <<'PY'
+# UE 5.9 on Linux can return 1 when TestExit forces shutdown.
+forced_exit=no
+if (( status == 1 )) && grep -Fq 'TestExit: Automation Test Queue Empty' "$log"; then
+    forced_exit=yes
+fi
+if ! python3 - "$report/index.json" "$status" "$forced_exit" >"$summary" <<'PY'
 import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
 results = {}
-if path.is_file():
+if path.is_file() and path.stat().st_size:
     results = {k.lower(): v for k,v in json.loads(path.read_bytes()).items()}
 passed = results.get('succeeded', 0) + results.get('succeededwithwarnings', 0)
 failed = results.get('failed', 0)
 pending = results.get('notrun', 0) + results.get('inprocess', 0)
-print(f"report={path} pending={pending} exit={sys.argv[2]}")
-if not results or pending or passed < 5 or failed or int(sys.argv[2]):
+print(f"report={path} pending={pending} editor_exit={sys.argv[2]} forced_exit_after_testexit={sys.argv[3]}")
+exit_ok = int(sys.argv[2]) == 0 or sys.argv[3] == 'yes'
+if not results or pending or passed < 5 or failed or not exit_ok:
     print("Missing, incomplete or failing OpenUI automation run")
     print(f"OPENUI_TESTS passed={passed} failed={failed}")
     sys.exit(1)
