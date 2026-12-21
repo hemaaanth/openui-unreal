@@ -6,23 +6,46 @@ Input is scripted. The camera and room are built in C++.
 
 ## Verification status
 
+The build, tests and captures used Epic's prebuilt UE 5.9.0 Linux editor on a Colab L4 with Ubuntu 24.04.
+The editor was built from `++UE5+Release-5.9` at changelist `61469031`.
+
 | Check | Status |
 | --- | --- |
-| Compile-only source check (16 of 16 C++ files against UE 5.9.0 source headers) | Passed. Not linked, not run |
-| Linux editor build | Pending |
-| Slate automation with Null RHI | Pending |
-| Wall screen rendering and scripted input | Pending |
-| Flat screen rendering and scripted input | Pending |
-| Video capture and GPU path | Pending |
+| Compile-only source check (16 of 16 C++ files against UE 5.9.0 source headers) | Passed against engine source at `3eff677` |
+| Linux editor build | [29 of 29 actions succeeded](evidence/unreal-build.log) at `a2e18e0`. Clang 20.1.8 compiled the code. All four modules linked. |
+| Slate automation with Null RHI | [5 passed, 0 failed](evidence/unreal-tests.txt) at `3196f33`. The C++ was unchanged from `a2e18e0`. |
+| Wall screen rendering and scripted input | [Room video](media/room.mp4) captured at `a2e18e0`. The Draft handoff button triggered `ToAssistant`. |
+| Flat screen rendering and scripted input | [Flat video](media/flat.mp4) captured at `a2e18e0`. The same script triggered `ToAssistant`. |
+| Video capture and GPU path | [Both captures succeeded](evidence/unreal-capture.txt) at `a2e18e0`. Unreal used Vulkan on the NVIDIA L4 with driver 580.82. |
 
-`scripts/colab/gpu-setup.sh` was run on a Colab L4 with revision `85d7fee`.
-The private EGL probe printed `OPENUI_GPU_PATH nvidia`. The device was an NVIDIA L4 with driver 580.82.07.
-The fallback probe on revision `73e9d4b` printed `OPENUI_GPU_PATH lavapipe`.
-Check the capture log before reporting the renderer. A successful probe alone cannot prove an Unreal capture.
+The Slate tests ran with Null RHI and did not check pixels.
+Selected frames from both videos were reviewed by eye.
+Each H.264 video contains 960 frames at 1920 × 1080 and 30 fps. Each runs for 32.0 seconds.
 
+Testing covered UE 5.9.0 on Linux only. Both modes used the same recorded stream and scripted input.
 No Unreal tests on Windows or macOS. No physical gamepad, VR, cooked build or packaged build tests.
 The recordings are local fixtures. The renderer covers the shared demo library. Select cycles through choices on activation.
 Charts draw grouped bars or straight line segments. Some optional style properties, including wrapping and chart variants, have no effect.
+
+### Scripted input in both videos
+
+The [capture log](evidence/unreal-capture.txt) shows the same five markers in both modes.
+Video times are the frame number divided by 30, rounded to the nearest hundredth of a second.
+
+| Video time | Frame | Focus key | Scroll offset | Stream bytes | Event |
+| --- | ---: | --- | ---: | ---: | --- |
+| 00:22.17 | 665 | `operator` | 608.0 | 1863 | Focus the contact input. |
+| 00:23.87 | 716 | `watch` | 789.0 | 2016 | Move to the watch selector after typing. |
+| 00:24.87 | 746 | `send` | 907.0 | 2106 | Focus Draft handoff. |
+| 00:25.90 | 777 | `send` | 992.0 | 2199 | Press Draft handoff. The host receives `ToAssistant`. |
+| 00:29.33 | 880 | `send` | 1278.0 | 2470 | Finish scrolling with focus still on the button. |
+
+At frame 777, the host received the message `Draft a shift handoff from this briefing.` while the recorded stream was still playing.
+
+| Still | Opening | Mid-stream | Typed input | Button focus | Scrolled | Final |
+| --- | --- | --- | --- | --- | --- | --- |
+| Room frame | [15](media/room-empty.jpg) | [500](media/room-mid-stream.jpg) | [707](media/room-typed-input.jpg) | [760](media/room-button-focus.jpg) | [858](media/room-scrolled.jpg) | [940](media/room-final.jpg) |
+| Flat frame | [15](media/flat-empty.jpg) | [500](media/flat-mid-stream.jpg) | [707](media/flat-typed-input.jpg) | [760](media/flat-button-focus.jpg) | [858](media/flat-scrolled.jpg) | [940](media/flat-final.jpg) |
 
 ### Check the vendored core without Unreal
 
@@ -82,7 +105,7 @@ Use **Reset Stream** before replay. The **OpenUI Preview** editor tab reads the 
 
 **Source check passed on Colab (Ubuntu 24.04).** 16 of 16 translation units compiled against UE 5.9.0 source headers at `3eff677`.
 The check used UnrealBuildTool, UnrealHeaderTool and bundled Clang 20.1.8.
-No link, no editor run, no tests run, no video.
+This separate check stops after compilation. The editor build above linked OpenUIRuntime, OpenUIEditor, OpenUITests and OpenUIRoom.
 After `Setup.sh`, run `UE_SRC=/content/ue-src/UnrealEngine UE_USER=uebuilder scripts/colab/source-check.sh`.
 
 On Colab, a cgroup path containing `/..` can crash the bundled .NET runtime.
@@ -118,8 +141,9 @@ Append `-OpenUIFlat` for the viewport version. The desktop view stays open when 
 `scripts/colab/test.sh` runs `OpenUI.` with `-game -nullrhi -unattended -nosplash -stdout`.
 It disables the room timeline so only the test controls focus.
 The tests use Slate virtual windows. They do not check pixels.
-On Linux, exit code 1 requires a passing report and a TestExit log entry confirming an empty queue.
-It records the exit code and the reason in `tests.txt`.
+On Linux, the script accepts editor exit code 1 only with a passing report and a TestExit log entry confirming an empty queue.
+At `3196f33`, [the test summary](evidence/unreal-tests.txt) recorded `pending=0 editor_exit=1 forced_exit_after_testexit=yes`.
+The script returned 0 and printed `OPENUI_TESTS passed=5 failed=0`.
 
 | Test under `OpenUI.Stream` | Assertions |
 | --- | --- |
@@ -136,6 +160,10 @@ The script tries the system NVIDIA ICD first. It can extract matching user-space
 It then tries an exact package match and finally Mesa lavapipe. It leaves the kernel driver alone.
 The probe and Unreal run under the same user with the same ICD.
 Use `OPENUI_FORCE_MESA=1 scripts/colab/capture.sh room` to select software rendering.
+
+The private EGL probe at `85d7fee` detected an NVIDIA L4 with driver 580.82.07.
+The fallback probe at `73e9d4b` printed `OPENUI_GPU_PATH lavapipe`.
+The [capture run](evidence/unreal-capture.txt) at `a2e18e0` printed `OPENUI_GPU_PATH nvidia` and returned 0.
 
 `scripts/colab/capture.sh room` and `scripts/colab/capture.sh flat` run one mode each. The default runs both.
 The command requests 1920 × 1080 on NVIDIA or 1280 × 720 with low settings on lavapipe.
