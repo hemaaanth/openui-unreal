@@ -3,9 +3,13 @@
 OpenUI Lang 1.3.0 in C++20, with no engine dependency, and two renderers built on it:
 
 1. **A terminal app (verified in CI).** It builds and replays recorded OpenUI Lang streams in about a minute on Linux, macOS and Windows.
-2. **An Unreal Engine 5.9 plugin (source and compile-only check).** It is designed to stream recorded OpenUI Lang onto a wall screen in a small 3D room, or onto a flat screen, and to build native Slate/UMG widgets piece by piece. All 16 C++ files compile against the UE 5.9.0 source headers. Linking, Unreal tests and video capture are pending; they need a built UE 5.9 Linux engine.
+2. **An Unreal Engine 5.9 plugin and a small 3D room (built, tested and captured on Linux).** It streams recorded OpenUI Lang onto a wall screen in the room, or onto a flat screen, and builds native Slate/UMG widgets piece by piece. On UE 5.9.0 for Linux the plugin builds and links, 5 of 5 automation tests pass, and both videos were captured on an NVIDIA L4.
 
 Both renderers read the same streamed OpenUI Lang text and use the same engine-free C++20 core.
+
+[![The wall screen in the 3D room while the answer streams in](docs/media/room-preview.gif)](docs/media/room.mp4)
+
+This preview is a small GIF (5 fps, 560 px wide) made from [docs/media/room.mp4](docs/media/room.mp4), the full capture (32 s, 30 fps, 1920 × 1080). The stream is a recorded file and the input is scripted. The same run as a flat screen is in [docs/media/flat.mp4](docs/media/flat.mp4).
 
 ## Status
 
@@ -14,7 +18,7 @@ Both renderers read the same streamed OpenUI Lang text and use the same engine-f
 | C++20 core | 71 of 71 spec fixtures pass (59 Level 1, 12 Level 2) | [docs/conformance.md](docs/conformance.md), CI |
 | Differential oracle | 32,490 comparisons, 0 mismatches against `@openuidev/lang-core@1.3.0` | [tools/oracle/report.json](tools/oracle/report.json), CI |
 | Terminal example | Green on Linux, macOS, Windows (MSVC 19.44 and 19.52) | [CI run on `main`](https://github.com/hemaaanth/openui-unreal/actions/runs/50698525546) |
-| Unreal 5.9 plugin and 3D room | Source in `unreal/`. **Compile-only check passed:** 16 of 16 C++ files compile against the UE 5.9.0 source headers. **Not linked. Not run.** Unreal tests and videos are pending; see [docs/unreal.md](docs/unreal.md) | [docs/evidence/unreal-source-check.log](docs/evidence/unreal-source-check.log), [docs/claims-ledger.md](docs/claims-ledger.md) |
+| Unreal 5.9 plugin and 3D room | Linux, UE 5.9.0: build and link pass (29 of 29 actions, four modules). 5 of 5 automation tests pass. Wall screen video and flat screen video captured on an NVIDIA L4. Not tested on macOS or Windows | [build log](docs/evidence/unreal-build.log), [test summary](docs/evidence/unreal-tests.txt), [capture log](docs/evidence/unreal-capture.txt), [room.mp4](docs/media/room.mp4), [flat.mp4](docs/media/flat.mp4), [docs/unreal.md](docs/unreal.md) |
 
 Every number in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
 
@@ -75,17 +79,39 @@ So 21,660 comparisons are C++ against JS. The other 10,830 check the reference a
 
 ## Unreal Engine 5.9
 
-See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. **Status: compile-only.** All 16 C++ files of the plugin and the room project compile against the Unreal Engine 5.9.0 source headers (tag `5.9.0-release`, commit `3eff677`). The check runs UnrealBuildTool and UnrealHeaderTool with the engine's bundled Clang 20.1.8 and Unreal's default warning settings for `BuildSettingsVersion.V8`. The log is in [docs/evidence/unreal-source-check.log](docs/evidence/unreal-source-check.log). A negative control (one `static_assert(false)` added to one file) makes the check fail on that file only.
+See [docs/unreal.md](docs/unreal.md) for the build, test and capture commands. All results below come from one Colab L4 VM (Ubuntu 24.04) with Epic's prebuilt UE 5.9.0 Linux editor (changelist `61469031`).
 
-**The Unreal code is not linked and not run.** No editor start, no automation test run, no video. Each line below states the design and the test intent until [docs/claims-ledger.md](docs/claims-ledger.md) marks it Verified.
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Build and link | `scripts/colab/build.sh` at `a2e18e0`: 29 of 29 actions, Clang 20.1.8, `Result: Succeeded`, `OPENUI_BUILD_OK`. Modules linked: `OpenUIRuntime`, `OpenUIEditor`, `OpenUITests`, `OpenUIRoom` | [unreal-build.log](docs/evidence/unreal-build.log) |
+| Automation tests | `scripts/colab/test.sh` at `3196f33`: `OPENUI_TESTS passed=5 failed=0`. The tests run with Null RHI and do not check pixels | [unreal-tests.txt](docs/evidence/unreal-tests.txt) |
+| 3D room wall screen | `scripts/colab/capture.sh` at `a2e18e0`: `OPENUI_CAPTURE_OK room.mp4`. Unreal rendered with Vulkan on the NVIDIA L4 | [room.mp4](docs/media/room.mp4), [unreal-capture.txt](docs/evidence/unreal-capture.txt) |
+| Flat screen | Same command and script: `OPENUI_CAPTURE_OK flat.mp4` | [flat.mp4](docs/media/flat.mp4), [unreal-capture.txt](docs/evidence/unreal-capture.txt) |
+| Compile-only source check | 16 of 16 C++ files compile against the UE 5.9.0 source headers (tag `5.9.0-release`, commit `3eff677`), with a negative control | [unreal-source-check.log](docs/evidence/unreal-source-check.log) |
+
+Each video is H.264, 1920 × 1080, 30 fps, 960 frames, 32.0 s.
 
 - The plugin is in `unreal/Plugins/OpenUI`. Modules: `OpenUIRuntime`, `OpenUIEditor`, `OpenUITests`. All ship as source.
 - The sample project is in `unreal/OpenUIRoom`. The camera stands in a small room made from basic engine shapes and lights. The answer streams onto a wall screen. The same widgets also run as a flat screen.
-- A scripted input track moves the highlight, presses buttons, types and scrolls while text is still streaming. The automation tests are written to check that focus, typed text and scroll position are kept across updates. Result pending.
+- A scripted input track moves the highlight, types, presses a button and scrolls while the text is still streaming. The capture log has the same five script markers in both modes. At 22.2 s the focus is on the `operator` input at 1,863 of 2,470 stream bytes. At 25.9 s the script presses the button at 2,199 bytes, and the host receives `ToAssistant` with the text `Draft a shift handoff from this briefing.` The stream ends at 29.3 s with the focus still on the button.
+- The `OpenUI.Stream.Continuity` test checks that the widget pointers, focus, typed text, caret and scroll offset are kept after every remaining byte of the stream.
+
+| Mid-stream | Typed input | Button focus | End of stream |
+| --- | --- | --- | --- |
+| [![Room, mid-stream](docs/media/room-mid-stream.jpg)](docs/media/room-mid-stream.jpg) | [![Room, typed input](docs/media/room-typed-input.jpg)](docs/media/room-typed-input.jpg) | [![Room, button focus](docs/media/room-button-focus.jpg)](docs/media/room-button-focus.jpg) | [![Room, final](docs/media/room-final.jpg)](docs/media/room-final.jpg) |
+| [![Flat, mid-stream](docs/media/flat-mid-stream.jpg)](docs/media/flat-mid-stream.jpg) | [![Flat, typed input](docs/media/flat-typed-input.jpg)](docs/media/flat-typed-input.jpg) | [![Flat, button focus](docs/media/flat-button-focus.jpg)](docs/media/flat-button-focus.jpg) | [![Flat, final](docs/media/flat-final.jpg)](docs/media/flat-final.jpg) |
+
+One frame every 2 s: [room contact sheet](docs/media/room-sheet.jpg), [flat contact sheet](docs/media/flat-sheet.jpg).
+
+How the results were checked:
+
+- The build and the videos used commit `a2e18e0`. The passing test run used `3196f33`. Between the two commits only `scripts/colab/test.sh` and `docs/unreal.md` changed, so the tested binaries are the ones built from `a2e18e0`.
+- The first test run at `a2e18e0` passed the same 5 tests but the script returned 1. On Linux the editor returns 1 when `-TestExit` forces the shutdown. `3196f33` accepts that exit code only with a passing report and the `TestExit` log line. Both runs are in the test summary.
+- The videos were reviewed by eye from frames. No automated pixel check exists.
 
 Plain limits:
 
-- **The only Unreal target is Linux with UE 5.9.** Unreal on macOS and Windows is not tested.
+- **The only Unreal target is Linux with UE 5.9.** Unreal on macOS and Windows is not tested. One engine build and one GPU (NVIDIA L4) were used. No cooked or packaged build was tested.
 - **Input is scripted.** No physical gamepad was used.
 - **Streams are recorded files.** The demos make no live model call and no network call.
 - No browser or WebGPU export. No VR.
@@ -101,7 +127,7 @@ Plain limits:
 | `examples/shared/` | Component library and recorded streams used by both renderers |
 | `examples/terminal/` | Example 1: terminal renderer |
 | `unreal/` | Example 2: Unreal Engine 5.9 plugin and the 3D room project |
-| `docs/` | Conformance report, Unreal notes, claims ledger |
+| `docs/` | Conformance report, Unreal notes, claims ledger, evidence logs (`docs/evidence/`), videos and stills (`docs/media/`) |
 
 ## License
 

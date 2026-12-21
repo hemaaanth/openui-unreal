@@ -1,0 +1,36 @@
+# Unreal automation tests. Same VM and engine as unreal-build.log. Null RHI (no pixels are checked).
+# Binaries built from a2e18e0. The C++ code at 3196f33 is the same; only scripts/colab/test.sh and docs changed.
+
+## Run 2. Repo commit 3196f33. Command: scripts/colab/test.sh. 2026-12-21 00:48 UTC. Script exit 0.
+report=$REPO/out/unreal/report/index.json pending=0 editor_exit=1 forced_exit_after_testexit=yes
+OPENUI_TESTS passed=5 failed=0
+
+## Lines from the Unreal log of run 2
+[2026.12.21-00.48.46:216][ 58]LogAutomationCommandLine: Display: Found 5 automation tests based on 'OpenUI.'
+[2026.12.21-00.48.46:274][ 61]LogAutomationController: Display: Test Completed. Result={Success} Name={Button} Path={OpenUI.Stream.Button}
+[2026.12.21-00.48.46:330][ 64]LogAutomationController: Display: Test Completed. Result={Success} Name={Continuity} Path={OpenUI.Stream.Continuity}
+[2026.12.21-00.48.46:708][ 67]LogAutomationController: Display: Test Completed. Result={Success} Name={Hero} Path={OpenUI.Stream.Hero}
+[2026.12.21-00.48.46:717][ 70]LogAutomationController: Display: Test Completed. Result={Success} Name={Recovery} Path={OpenUI.Stream.Recovery}
+[2026.12.21-00.48.46:721][ 73]LogAutomationController: Display: Test Completed. Result={Success} Name={Unknown} Path={OpenUI.Stream.Unknown}
+[2026.12.21-00.48.46:723][ 74]LogExit: Display: **** TestExit: Automation Test Queue Empty ****
+[2026.12.21-00.48.46:723][ 74]LogCore: FUnixPlatformMisc::RequestExit(1, FEngineLoop::Tick.GScopedTestExit)
+
+## Report counts (index.json of run 2)
+succeeded=5 succeededWithWarnings=0 failed=0 notRun=0 inProcess=0
+OpenUI.Stream.Button Success
+OpenUI.Stream.Continuity Success
+OpenUI.Stream.Hero Success
+OpenUI.Stream.Recovery Success
+OpenUI.Stream.Unknown Success
+
+## Run 1. Repo commit a2e18e0. 2026-12-21 00:37 UTC. Script exit 1 (false failure).
+# The same five tests passed. The old test.sh treated editor exit 1 as a failure.
+# The editor returns 1 on Linux when -TestExit forces the shutdown. Commit 3196f33 fixed the rule.
+STEP_REF a2e18e0 Merge fix/unreal-4: Unreal docs status row and neutral voice
+OPENUI_TESTS passed=5 failed=0
+STEP_DONE test rc=1 secs=33
+
+## Driver markers of run 2
+STEP_REF 3196f33 Accept UE Linux exit 1 only after TestExit and a passing automation report
+OPENUI_TESTS passed=5 failed=0
+STEP_DONE test rc=0 secs=19
