@@ -82,19 +82,23 @@ The first two checks compare the two implementations. The third checks the refer
 
 ## One-byte pushes
 
+Run the Release benchmark from the repository root.
+
 ```sh
-build/check-g++/core/openui-stream spec/fixtures/1.0/library.json --bench
+cmake --preset ci
+cmake --build --preset ci --parallel 2
+./build/ci/core/openui-stream spec/fixtures/1.0/library.json --bench
 ```
 
-One local GCC Release run used 20,480 bytes in 20 text nodes. Each push supplied one byte. All timings include end, the final snapshot and its JSON decode. They exclude drawing. The session buffers pushes until a read or end. It caches completed statements. A revision read evaluates pending input.
+On Windows with Visual Studio, use `./build/ci/core/Release/openui-stream.exe` with the same arguments.
 
-| Revision reads | Elapsed time |
-| --- | ---: |
-| Only end and final snapshot | 0.299536 ms |
-| Every 256 bytes | 2.46857 ms |
-| Every byte | 538.742 ms |
+The three `stream:` lines give total times for 20,480 one-byte pushes into 20 text nodes. A revision interval of 0 defers evaluation until the stream ends. The other runs read the revision every 256 bytes or every byte. Each total includes ending the stream, taking the final snapshot and decoding its JSON.
 
-These are single runs on the development host. Read once per frame when several chunks arrive together.
+The two `latency:` lines measure one push and one snapshot at a time. The generated answer has 200 statements. A root Stack references four Cards. The Cards reference 195 Text, Metric and Tag nodes. Parents arrive before their children. The benchmark feeds the same answer in one-byte and 16-byte chunks. The last chunk can be shorter.
+
+Each sample starts just before `push()` and ends when `snapshot()` returns. The steady clock measures parsing, evaluation and JSON encoding. It excludes session setup, JSON decoding, drawing, network activity and the final `end()` call. Every pass checks the final tree for the expected nodes, keys and types. It also checks that the stream is complete and that there are no errors, unresolved names or orphans.
+
+Each chunk size gets two warm-up passes and 20 measured passes. Each pass starts a fresh session. `pushes` counts pushes in one pass. `samples` counts all timed pushes across the 20 measured passes. The benchmark sorts the pooled times and reports the nearest-rank median and 95th percentile, plus the maximum, in milliseconds. CI has no timing threshold.
 
 ## Limits
 

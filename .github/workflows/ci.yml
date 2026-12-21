@@ -48,6 +48,12 @@ jobs:
           }
       - name: CTest
         run: ctest --preset ci --no-tests=error --verbose
+      - name: Stream latency (macOS Release)
+        if: runner.os == 'macOS'
+        run: ./build/ci/core/openui-stream spec/fixtures/1.0/library.json --bench
+      - name: Stream latency (Windows Release)
+        if: runner.os == 'Windows'
+        run: ./build/ci/core/Release/openui-stream.exe spec/fixtures/1.0/library.json --bench
 
   oracle:
     name: JS checks and differential oracle
@@ -99,3 +105,6 @@ jobs:
       - run: cmake --preset ci
       - run: cmake --build --preset ci --parallel 2
       - run: ctest --preset ci --no-tests=error --verbose
+      - name: Stream latency (Release)
+        if: matrix.cc == 'gcc'
+        run: ./build/ci/core/openui-stream spec/fixtures/1.0/library.json --bench
