@@ -2,6 +2,7 @@
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Rendering/DrawElementTypes.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SCheckBox.h"
 #include "Widgets/Input/SEditableText.h"
 #include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
@@ -219,15 +220,39 @@ public:
                 .SelectAllTextWhenFocused(true).OnTextChanged(this, &SControl::Changed);
             FocusTarget = Editor;
         }
+        else if (Name == TEXT("CheckBox"))
+        {
+            Caption = Label(19, Ink, true);
+            FocusTarget = SNew(SCheckBox).IsFocusable(true)
+                .IsChecked_Lambda([this]() { return bOn ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
+                .OnCheckStateChanged(this, &SControl::CheckChanged)
+                [ SNew(SBox).Padding(FMargin(10, 0, 0, 0))[Caption.ToSharedRef()] ];
+        }
         else
         {
             Caption = Label(21, Ink, true);
             ButtonStyle.SetNormal(FSlateRoundedBoxBrush(FLinearColor::White, 8.f))
                 .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.88f, .93f, 1.f), 8.f))
                 .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.6f, .72f, .78f), 8.f));
+            TSharedPtr<SWidget> ButtonContent = Caption;
+            if (Name == TEXT("Switch"))
+            {
+                ButtonContent = SNew(SHorizontalBox)
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 14, 0)[Caption.ToSharedRef()]
+                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                    [
+                        SNew(SBox).WidthOverride(52).HeightOverride(28)
+                        [
+                            SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor_Lambda([this]()
+                                { return FSlateColor(bOn ? Mint : Muted); })
+                            .Padding_Lambda([this]() { return bOn ? FMargin(27, 3, 3, 3) : FMargin(3, 3, 27, 3); })
+                            [ SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor(Night).Padding(0) ]
+                        ]
+                    ];
+            }
             FocusTarget = SNew(SButton).ButtonStyle(&ButtonStyle).ButtonColorAndOpacity_Lambda([this]()
                 { return FSlateColor(Fill); }).ContentPadding(FMargin(20, 13)).HAlign(HAlign_Center)
-                .OnClicked(this, &SControl::Pressed)[Caption.ToSharedRef()];
+                .OnClicked(this, &SControl::Pressed)[ButtonContent.ToSharedRef()];
         }
         ChildSlot
         [
@@ -235,7 +260,7 @@ public:
             .BorderBackgroundColor_Lambda([this]() { return FSlateColor(FocusTarget->HasKeyboardFocus() ? Gold : Panel); })
             [
                 SNew(SBorder).BorderImage(Rounded()).BorderBackgroundColor(Night)
-                .Padding(Editor ? FMargin(20, 13) : FMargin(0))[FocusTarget.ToSharedRef()]
+                .Padding(Editor || Name == TEXT("CheckBox") ? FMargin(20, 13) : FMargin(0))[FocusTarget.ToSharedRef()]
             ]
         ];
     }
@@ -256,10 +281,10 @@ public:
                 Editor->SetText(FText::FromString(Value.GetValue()));
             }
         }
-        else if (ComponentType == TEXT("Switch"))
+        else if (ComponentType == TEXT("Switch") || ComponentType == TEXT("CheckBox"))
         {
             if (Value.IsSet()) bOn = Value.GetValue().ToBool();
-            ShowSwitch();
+            ShowToggle();
         }
         else if (ComponentType == TEXT("Select"))
         {
@@ -278,21 +303,24 @@ public:
 
     bool SetControlValue(const FString& Value) override
     {
-        if (ComponentType != TEXT("Switch") || !Edit) return false;
+        if ((ComponentType != TEXT("Switch") && ComponentType != TEXT("CheckBox")) || !Edit) return false;
         if (Value != TEXT("true") && Value != TEXT("false")) return false;
         bOn = Value.ToBool();
-        ShowSwitch();
+        ShowToggle();
         Edit(bOn ? TEXT("true") : TEXT("false"));
         return true;
     }
 private:
-    void ShowSwitch()
+    void CheckChanged(ECheckBoxState State)
     {
-        Fill = bOn ? Mint : FLinearColor(.085f, .16f, .25f);
-        Caption->SetColorAndOpacity(FSlateColor(bOn ? Night : Ink));
+        SetControlValue(State == ECheckBoxState::Checked ? TEXT("true") : TEXT("false"));
+    }
+    void ShowToggle()
+    {
         FString Display = String(Props, TEXT("label"));
         if (Display.IsEmpty()) Display = String(Props, TEXT("name"));
-        Caption->SetText(FText::FromString(Display + (bOn ? TEXT("    On") : TEXT("    Off"))));
+        Caption->SetColorAndOpacity(FSlateColor(bOn ? Mint : Ink));
+        Caption->SetText(FText::FromString(Display));
     }
     void Changed(const FText& Text)
     {
@@ -348,7 +376,7 @@ public:
         TSharedPtr<SWidget> Bar;
         if (Name == TEXT("Slider"))
         {
-            FocusTarget = SNew(SSlider)
+            FocusTarget = SNew(SSlider).IsFocusable(true)
                 .SliderBarColor(Muted).SliderHandleColor(Mint)
                 .Value_Lambda([this]() { return Fraction(); })
                 .StepSize_Lambda([this]() { return Step > 0 && High > Low ? Step / (High - Low) : .01f; })
@@ -396,6 +424,12 @@ public:
         return Commit(FCString::Atof(*Value));
     }
 
+    bool StepControl(int32 Direction) override
+    {
+        const float Delta = Step > 0 ? Step : (High - Low) * .01f;
+        return FocusTarget && Commit(Amount + Direction * Delta);
+    }
+
 private:
     float Fraction() const { return High > Low ? (Amount - Low) / (High - Low) : 0.f; }
 
@@ -431,6 +465,121 @@ private:
     float Low = 0, High = 1, Step = 0, Amount = 0;
 };
 
+class SOpenUITabs final : public SOpenUIComponent
+{
+public:
+    SLATE_BEGIN_ARGS(SOpenUITabs) {}
+    SLATE_END_ARGS()
+
+    void Construct(const FArguments&, const FString&)
+    {
+        ButtonStyle.SetNormal(FSlateRoundedBoxBrush(FLinearColor::White, 8.f))
+            .SetHovered(FSlateRoundedBoxBrush(FLinearColor(.88f, .93f, 1.f), 8.f))
+            .SetPressed(FSlateRoundedBoxBrush(FLinearColor(.6f, .72f, .78f), 8.f));
+        ChildSlot
+        [
+            SNew(SVerticalBox)
+            + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)
+            [
+                SNew(SBorder).BorderImage(Rounded()).Padding(5)
+                .BorderBackgroundColor_Lambda([this]() { return FSlateColor(HasControlFocus() ? Gold : Panel); })
+                [ SAssignNew(Strip, SHorizontalBox) ]
+            ]
+            + SVerticalBox::Slot().AutoHeight()[SAssignNew(Pages, SVerticalBox)]
+        ];
+    }
+
+    void Apply(const FItems& Items, const TOptional<FString>& Value) override
+    {
+        // Leave existing buttons and page contents attached during state updates.
+        int32 Prefix = 0;
+        while (Prefix < Items.Num() && Prefix < Tabs.Num() && Tabs[Prefix] == Items[Prefix]) ++Prefix;
+        while (Tabs.Num() > Prefix)
+        {
+            Pages->RemoveSlot(Tabs.Pop().ToSharedRef());
+            Strip->RemoveSlot(Buttons.Pop().ToSharedRef());
+            Captions.RemoveAt(Captions.Num() - 1);
+        }
+        for (int32 I = Prefix; I < Items.Num(); ++I)
+        {
+            Tabs.Add(Items[I]);
+            const auto Caption = Label(18, Ink, true);
+            Captions.Add(Caption);
+            const auto Button = SNew(SButton).ButtonStyle(&ButtonStyle)
+                .ButtonColorAndOpacity_Lambda([this, I]() { return FSlateColor(I == Current ? Mint : Night); })
+                .ContentPadding(FMargin(12, 10)).HAlign(HAlign_Center)
+                .OnClicked(this, &SOpenUITabs::Choose, I)[Caption];
+            Buttons.Add(Button);
+            Strip->AddSlot().FillWidth(1).Padding(I ? 4.f : 0.f, 0, 0, 0)[Button];
+            Pages->AddSlot().AutoHeight()[Items[I].ToSharedRef()];
+        }
+        if (Value.IsSet()) Selected = Value.GetValue();
+        const int32 Index = FindTab(Selected);
+        ShowTab(Index == INDEX_NONE && Tabs.Num() ? 0 : Index);
+    }
+
+    bool HasControlFocus() const override
+    {
+        for (const auto& Button : Buttons)
+            if (Button->HasKeyboardFocus()) return true;
+        return false;
+    }
+
+    bool SetControlValue(const FString& Value) override
+    {
+        const int32 Index = FindTab(Value);
+        if (Index == INDEX_NONE || !Edit) return false;
+        Selected = Value;
+        ShowTab(Index);
+        Edit(Selected);
+        return true;
+    }
+
+    bool StepControl(int32 Direction) override
+    {
+        if (Tabs.IsEmpty()) return false;
+        const int32 Index = (Current + Tabs.Num() + Direction) % Tabs.Num();
+        return SetControlValue(String(Tabs[Index]->Props, TEXT("value")));
+    }
+
+private:
+    int32 FindTab(const FString& Value) const
+    {
+        for (int32 I = 0; I < Tabs.Num(); ++I)
+            if (String(Tabs[I]->Props, TEXT("value")).Equals(Value, ESearchCase::CaseSensitive)) return I;
+        return INDEX_NONE;
+    }
+
+    FReply Choose(int32 Index)
+    {
+        if (Tabs.IsValidIndex(Index)) SetControlValue(String(Tabs[Index]->Props, TEXT("value")));
+        return FReply::Handled();
+    }
+
+    void ShowTab(int32 Index)
+    {
+        Current = Index;
+        FocusTarget.Reset();
+        for (int32 I = 0; I < Tabs.Num(); ++I)
+        {
+            const bool bActive = I == Current;
+            Tabs[I]->SetVisibility(bActive ? EVisibility::Visible : EVisibility::Collapsed);
+            Captions[I]->SetText(FText::FromString(String(Tabs[I]->Props, TEXT("label"))));
+            Captions[I]->SetColorAndOpacity(FSlateColor(bActive ? Night : Ink));
+            if (Buttons[I]->HasKeyboardFocus() || (bActive && !FocusTarget)) FocusTarget = Buttons[I];
+        }
+    }
+
+    FButtonStyle ButtonStyle;
+    TSharedPtr<SHorizontalBox> Strip;
+    TSharedPtr<SVerticalBox> Pages;
+    TArray<TSharedPtr<SButton>> Buttons;
+    TArray<TSharedPtr<STextBlock>> Captions;
+    FItems Tabs;
+    FString Selected;
+    int32 Current = INDEX_NONE;
+};
+
 class SPlot final : public SOpenUIComponent
 {
 public:
@@ -445,7 +594,12 @@ public:
         Series = Items;
         float Height = 290;
         Props->TryGetNumberField(TEXT("height"), Height);
-        Frame->SetHeightOverride(FMath::Clamp(Height, 180.f, 640.f));
+        if (ComponentType == TEXT("PieChart"))
+        {
+            const int32 Count = FMath::Min(Array(Props, TEXT("labels")).Num(), Array(Props, TEXT("values")).Num());
+            Frame->SetHeightOverride(FMath::Max(290.f, 56.f + Count * 30.f));
+        }
+        else Frame->SetHeightOverride(FMath::Clamp(Height, 180.f, 640.f));
         Invalidate(EInvalidateWidgetReason::Paint);
     }
     int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out,
@@ -453,7 +607,75 @@ public:
     {
         const FValues& Labels = Array(Props, TEXT("labels"));
         const FVector2f Extent(Geo.GetLocalSize());
-        if (Labels.IsEmpty() || Series.IsEmpty() || Extent.X < 120) return Layer;
+        if (Extent.X < 120) return Layer;
+        const auto TextAt = [&](float X, float Y, const FString& Text, FLinearColor Tint)
+        {
+            FSlateDrawElement::MakeText(Out, Layer + 3, Geo.ToPaintGeometry(FSlateLayoutTransform(FVector2f(X,Y))),
+                Text, Font(16, true), ESlateDrawEffect::None, Tint);
+        };
+        const auto Rect = [&](float X, float Y, float W, float H, FLinearColor Tint)
+        {
+            FSlateDrawElement::MakeBox(Out, Layer + 1, Geo.ToPaintGeometry(FVector2f(W,H), FSlateLayoutTransform(FVector2f(X,Y))),
+                WhiteBrush(), ESlateDrawEffect::None, Tint);
+        };
+        if (ComponentType == TEXT("PieChart"))
+        {
+            const auto& Values = Array(Props, TEXT("values"));
+            const int32 Count = FMath::Min(Labels.Num(), Values.Num());
+            const FString Title = String(Props, TEXT("title"));
+            if (!Title.IsEmpty()) TextAt(0, 0, Title, Ink);
+            const float Top = Title.IsEmpty() ? 0.f : 36.f;
+            const float Radius = FMath::Min(112.f, Extent.X * .22f);
+            const FVector2f Center(Radius + 4, (Top + Extent.Y) * .5f);
+            const FLinearColor Colors[] = {Mint, Gold, FLinearColor(.18f, .53f, 1.f),
+                FLinearColor(1.f, .31f, .26f), FLinearColor(.65f, .43f, 1.f), Muted};
+            double Total = 0;
+            struct FSlice { int32 LabelIndex; double Amount; };
+            TArray<FSlice> Slices;
+            for (int32 I = 0; I < Count; ++I)
+            {
+                double Amount = 0;
+                if (!Values[I]->TryGetNumber(Amount) || !FMath::IsFinite(Amount) || Amount <= 0) continue;
+                Total += Amount;
+                Slices.Add(FSlice{I, Amount});
+            }
+            if (Total <= 0 || !FMath::IsFinite(Total))
+            {
+                TextAt(0, Top, TEXT("No data"), Muted);
+                return Layer + 3;
+            }
+
+            float Angle = -UE_PI * .5f;
+            const float LegendY = Center.Y - Slices.Num() * 15.f;
+            for (int32 Row = 0; Row < Slices.Num(); ++Row)
+            {
+                const double Amount = Slices[Row].Amount;
+                const FLinearColor Tint = Colors[Row % UE_ARRAY_COUNT(Colors)];
+                const float Arc = 2.f * UE_PI * static_cast<float>(Amount / Total);
+                // A fan of short-spaced radial strokes fills a slice in one Slate draw element.
+                const int32 Steps = FMath::Max(1, FMath::CeilToInt(Arc * Radius * 2.f));
+                TArray<FVector2f> Points;
+                Points.Reserve(2 * (Steps + 1));
+                for (int32 J = 0; J <= Steps; ++J)
+                {
+                    const float A = Angle + Arc * J / Steps;
+                    Points.Add(Center);
+                    Points.Emplace(Center.X + Radius * FMath::Cos(A), Center.Y + Radius * FMath::Sin(A));
+                }
+                FSlateDrawElement::MakeLines(Out, Layer + 2, Geo.ToPaintGeometry(),
+                    Points, ESlateDrawEffect::None, Tint, false, 1.5f);
+                Angle += Arc;
+
+                FString Name;
+                Labels[Slices[Row].LabelIndex]->TryGetString(Name);
+                const float X = 2 * Radius + 28;
+                const float Y = LegendY + Row * 30.f;
+                Rect(X, Y + 6, 12, 12, Tint);
+                TextAt(X + 22, Y, Name + TEXT("   ") + FString::SanitizeFloat(Amount, 0), Ink);
+            }
+            return Layer + 3;
+        }
+        if (Labels.IsEmpty() || Series.IsEmpty()) return Layer;
         const bool bBars = ComponentType == TEXT("BarChart");
         const float Step = (Extent.X - 32) / Labels.Num();
         const float Bottom = Extent.Y - 40;
@@ -469,16 +691,6 @@ public:
             }
         }
         const auto ScreenY = [&](float V) { return Bottom - (Bottom - 74) * (V - Low) / (High - Low); };
-        const auto TextAt = [&](float X, float Y, const FString& Text, FLinearColor Tint)
-        {
-            FSlateDrawElement::MakeText(Out, Layer + 3, Geo.ToPaintGeometry(FSlateLayoutTransform(FVector2f(X,Y))),
-                Text, Font(16, true), ESlateDrawEffect::None, Tint);
-        };
-        const auto Rect = [&](float X, float Y, float W, float H, FLinearColor Tint)
-        {
-            FSlateDrawElement::MakeBox(Out, Layer + 1, Geo.ToPaintGeometry(FVector2f(W,H), FSlateLayoutTransform(FVector2f(X,Y))),
-                WhiteBrush(), ESlateDrawEffect::None, Tint);
-        };
         for (int32 I = 0; I <= 3; ++I)
         {
             Rect(0, ScreenY(Low + (High - Low) * I / 3), Extent.X, 1, FLinearColor(.09f, .16f, .22f));
@@ -534,16 +746,17 @@ TSharedRef<SOpenUIComponent> Placeholder(const FString& Name)
 FOpenUIRegistry Builtins()
 {
     FOpenUIRegistry Result;
-    for (const auto* Name : {TEXT("Stack"), TEXT("Card"), TEXT("Table"), TEXT("Form"), TEXT("FormControl"), TEXT("Buttons")})
+    for (const auto* Name : {TEXT("Stack"), TEXT("Card"), TEXT("Table"), TEXT("Form"), TEXT("FormControl"), TEXT("Buttons"), TEXT("TabItem")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SGroup, Kind); });
     for (const auto* Name : {TEXT("Metric"), TEXT("Beacon"), TEXT("Callout"), TEXT("TextContent"), TEXT("CardHeader"), TEXT("Tag"), TEXT("Separator"), TEXT("SelectItem"), TEXT("Series")})
         Result.Add(Name, &Placeholder);
-    for (const auto* Name : {TEXT("Button"), TEXT("Input"), TEXT("Select"), TEXT("Switch")})
+    for (const auto* Name : {TEXT("Button"), TEXT("Input"), TEXT("Select"), TEXT("Switch"), TEXT("CheckBox")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SControl, Kind); });
     for (const auto* Name : {TEXT("Slider"), TEXT("Progress")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SRangeControl, Kind); });
+    Result.Add(TEXT("Tabs"), [](const FString& Kind) { return SNew(SOpenUITabs, Kind); });
     Result.Add(TEXT("Col"), [](const FString& Kind) { return SNew(SColumn, Kind); });
-    for (const auto* Name : {TEXT("BarChart"), TEXT("LineChart")})
+    for (const auto* Name : {TEXT("BarChart"), TEXT("LineChart"), TEXT("PieChart")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SPlot, Kind); });
     return Result;
 }
