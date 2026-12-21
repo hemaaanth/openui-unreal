@@ -67,6 +67,9 @@ public:
     void Update(const FOpenUIWorldNode& Node);
     UFUNCTION(BlueprintNativeEvent, Category="OpenUI")
     void Unbind();
+    virtual void Bind_Implementation(const FOpenUIWorldNode& Node);
+    virtual void Update_Implementation(const FOpenUIWorldNode& Node);
+    virtual void Unbind_Implementation();
 
     virtual UWorld* GetWorld() const override;
     virtual void Step(float Seconds) {}

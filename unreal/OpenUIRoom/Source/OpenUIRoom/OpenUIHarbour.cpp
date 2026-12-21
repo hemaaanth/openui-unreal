@@ -446,7 +446,9 @@ void AOpenUIHarbour::Tick(float DeltaSeconds)
     Fly();
     UpdateScene();
     Spatial->Advance(Harbour::Step);
-    Status->SetText(FText::FromString(FString::Printf(TEXT("RECORDED   /   SCRIPTED INPUT      %d B"), Position)));
+    const FString Readout = bReported ? TEXT("D4 CLEAR    /    ToAssistant") :
+        FString::Printf(TEXT("RECORDED   /   SCRIPTED INPUT      %d B"), Position);
+    Status->SetText(FText::FromString(Readout));
     const TCHAR* Unit = LaunchFrame < 0 ? TEXT("idle") : Remaining ? TEXT("moving") : TEXT("arrived");
     for (int32 Mark : {15, 220, 295, 405, 575, 695, 764, 790, 901, 1011, 1110})
     {
