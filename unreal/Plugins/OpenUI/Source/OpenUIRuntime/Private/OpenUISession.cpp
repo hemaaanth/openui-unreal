@@ -21,6 +21,12 @@ void FOpenUISession::Push(TConstArrayView<uint8> Bytes)
     if (Handle && Bytes.Num()) oui_session_push(Handle, reinterpret_cast<const char*>(Bytes.GetData()), Bytes.Num());
 }
 
+void FOpenUISession::SetToolResult(const FString& Tool, const FString& Json)
+{
+    FTCHARToUTF8 Data(*Json);
+    if (Handle) oui_session_set_tool_result(Handle, TCHAR_TO_UTF8(*Tool), Data.Get(), Data.Length());
+}
+
 void FOpenUISession::End()
 {
     if (Handle) oui_session_end(Handle);

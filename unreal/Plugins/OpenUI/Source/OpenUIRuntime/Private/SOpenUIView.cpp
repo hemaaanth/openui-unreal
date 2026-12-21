@@ -53,6 +53,8 @@ void SOpenUIView::ClearTree()
     WarningText->SetVisibility(EVisibility::Collapsed);
     ScrollTo(0);
     Revision = Session->Revision();
+    SnapshotRoot.Reset();
+    OnSnapshot.Broadcast(SnapshotRoot);
 }
 
 void SOpenUIView::Reset()
@@ -66,6 +68,12 @@ void SOpenUIView::Reset()
 void SOpenUIView::PushChunk(TConstArrayView<uint8> Bytes)
 {
     Session->Push(Bytes);
+    UpdateTree();
+}
+
+void SOpenUIView::SetToolResult(const FString& Tool, const FString& Json)
+{
+    Session->SetToolResult(Tool, Json);
     UpdateTree();
 }
 
@@ -156,6 +164,8 @@ void SOpenUIView::UpdateTree()
         }
         WarningText->SetText(FText::FromString(Unknown));
         WarningText->SetVisibility(Unknown.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible);
+        SnapshotRoot = Snapshot->TryGetField(TEXT("root"));
+        OnSnapshot.Broadcast(SnapshotRoot);
     }
     DeliverEvents();
 }

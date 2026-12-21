@@ -40,6 +40,11 @@ void UOpenUIView::ResetStream()
     OnStreamState.Broadcast(0, false);
 }
 
+void UOpenUIView::SetToolResult(const FString& Tool, const FString& Json)
+{
+    SlateView()->SetToolResult(Tool, Json);
+}
+
 void UOpenUIView::PushChunk(const TArray<uint8>& Bytes)
 {
     PushBytes(Bytes);

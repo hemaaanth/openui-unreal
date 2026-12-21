@@ -21,6 +21,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="OpenUI")
     void SetLibraryJson(const FString& Json);
     UFUNCTION(BlueprintCallable, Category="OpenUI")
+    void SetToolResult(const FString& Tool, const FString& Json);
+    UFUNCTION(BlueprintCallable, Category="OpenUI")
     void PushChunk(const TArray<uint8>& Bytes);
     UFUNCTION(BlueprintCallable, Category="OpenUI")
     void EndStream();

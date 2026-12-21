@@ -6,7 +6,7 @@ public class OpenUIRoom : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PrivateDependencyModuleNames.AddRange(new[] {
-            "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "InputCore", "OpenUIRuntime"
+            "Core", "CoreUObject", "Engine", "Slate", "SlateCore", "UMG", "InputCore", "Json", "OpenUIRuntime"
         });
     }
 }

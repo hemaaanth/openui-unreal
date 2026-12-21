@@ -127,6 +127,26 @@ public:
             Detail->SetText(FText::FromString(Subtitle));
             Detail->SetVisibility(Subtitle.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible);
         }
+        else if (ComponentType == TEXT("Metric"))
+        {
+            Display = String(Props, TEXT("label")) + TEXT("     /     ") +
+                String(Props, TEXT("value")) + TEXT(" ") + String(Props, TEXT("unit"));
+            Main->SetFont(Font(25, true));
+            Main->SetColorAndOpacity(FSlateColor(Mint));
+        }
+        else if (ComponentType == TEXT("Beacon"))
+        {
+            Display = String(Props, TEXT("label"));
+            Main->SetFont(Font(17, true));
+            Main->SetColorAndOpacity(FSlateColor(String(Props, TEXT("status")) == TEXT("watch") ? Gold : Mint));
+        }
+        else if (ComponentType == TEXT("Callout"))
+        {
+            Display = String(Props, TEXT("title")) + TEXT("\n") + String(Props, TEXT("body"));
+            Main->SetFont(Font(18, true));
+            Main->SetColorAndOpacity(FSlateColor(String(Props, TEXT("severity")) == TEXT("critical")
+                ? FLinearColor(1.f, .22f, .11f) : Mint));
+        }
         else if (ComponentType == TEXT("TextContent"))
         {
             const FString Variant = String(Props, TEXT("size"));
@@ -394,7 +414,7 @@ FOpenUIRegistry Builtins()
     FOpenUIRegistry Result;
     for (const auto* Name : {TEXT("Stack"), TEXT("Card"), TEXT("Table"), TEXT("Form"), TEXT("FormControl"), TEXT("Buttons")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SGroup, Kind); });
-    for (const auto* Name : {TEXT("TextContent"), TEXT("CardHeader"), TEXT("Tag"), TEXT("Separator"), TEXT("SelectItem"), TEXT("Series")})
+    for (const auto* Name : {TEXT("Metric"), TEXT("Beacon"), TEXT("Callout"), TEXT("TextContent"), TEXT("CardHeader"), TEXT("Tag"), TEXT("Separator"), TEXT("SelectItem"), TEXT("Series")})
         Result.Add(Name, &Placeholder);
     for (const auto* Name : {TEXT("Button"), TEXT("Input"), TEXT("Select")})
         Result.Add(Name, [](const FString& Kind) { return SNew(SControl, Kind); });

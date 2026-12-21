@@ -12,6 +12,7 @@ public:
     ~FOpenUISession();
     FOpenUISession(const FOpenUISession&) = delete;
     FOpenUISession& operator=(const FOpenUISession&) = delete;
+    void SetToolResult(const FString& Tool, const FString& Json);
     void Push(TConstArrayView<uint8> Bytes);
     void End();
     void Reset();

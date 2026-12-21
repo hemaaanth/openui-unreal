@@ -40,8 +40,12 @@ public:
 
     void Construct(const FArguments& Args);
     void SetLibraryJson(const FString& LibraryJson);
+    void SetToolResult(const FString& Tool, const FString& Json);
     void PushChunk(TConstArrayView<uint8> Bytes);
     void EndStream();
+    DECLARE_MULTICAST_DELEGATE_OneParam(FSnapshotChanged, const TSharedPtr<FJsonValue>&)
+    FSnapshotChanged OnSnapshot;
+    TSharedPtr<FJsonValue> GetSnapshotRoot() const { return SnapshotRoot; }
     void Reset();
     TSharedPtr<SOpenUIComponent> FindNode(const FString& NodeKey) const;
     bool FocusNode(const FString& NodeKey, bool bReveal = true);
@@ -69,6 +73,7 @@ private:
     TMap<FString, TSharedPtr<SOpenUIComponent>> Nodes;
     TArray<FString> FocusOrder;
     TSet<FString> Dirty;
+    TSharedPtr<FJsonValue> SnapshotRoot;
     FString RootKey;
     TWeakPtr<SOpenUIComponent> Mounted;
     uint64 Revision = 0;

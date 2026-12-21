@@ -1,4 +1,5 @@
 #include "OpenUIRoomMode.h"
+#include "OpenUIHarbour.h"
 #include "OpenUIView.h"
 #include "SOpenUIView.h"
 #include "Camera/CameraActor.h"
@@ -48,7 +49,9 @@ AOpenUIRoomMode::AOpenUIRoomMode()
 void AOpenUIRoomMode::StartPlay()
 {
     Super::StartPlay();
-    if (!FParse::Param(FCommandLine::Get(), TEXT("OpenUITests"))) GetWorld()->SpawnActor<AOpenUIRoomStage>();
+    if (FParse::Param(FCommandLine::Get(), TEXT("OpenUITests"))) return;
+    if (FParse::Param(FCommandLine::Get(), TEXT("OpenUIWorld"))) GetWorld()->SpawnActor<AOpenUIHarbour>();
+    else GetWorld()->SpawnActor<AOpenUIRoomStage>();
 }
 
 AOpenUIRoomStage::AOpenUIRoomStage()
