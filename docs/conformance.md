@@ -100,6 +100,15 @@ Each sample starts just before `push()` and ends when `snapshot()` returns. The 
 
 Each chunk size gets two warm-up passes and 20 measured passes. Each pass starts a fresh session. `pushes` counts pushes in one pass. `samples` counts all timed pushes across the 20 measured passes. The benchmark sorts the pooled times and reports the nearest-rank median and 95th percentile, plus the maximum, in milliseconds. CI has no timing threshold.
 
+[CI run 50724356925](https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925) measured this 7,829-byte answer on Linux with GCC 15.2.0.
+
+| Chunk size (bytes) | Pushes per pass | Samples | p50 (ms) | p95 (ms) | Max (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 7829 | 156580 | 0.250869 | 0.480978 | 0.674218 |
+| 16 | 490 | 9800 | 0.254848 | 0.483378 | 0.544712 |
+
+The [full benchmark log](evidence/stream-latency.txt) records the exact lines for Linux, macOS and both Windows images. These numbers come from one CI run on shared runners. Timing varies with runner load.
+
 ## Limits
 
 The results apply to the tested corpus. The core uses synchronous tool responses registered by name. It has no network transport, timer refresh or asynchronous cancellation. The supplied custom function is Upper with ASCII case conversion. Sort approximates locale ordering. The field validator supports simple URL checks and a subset of regular expressions. It supports character classes, anchors and repetition. It lacks groups, alternatives and lookaround. The tests do not measure renderer performance or prove full JavaScript compatibility.

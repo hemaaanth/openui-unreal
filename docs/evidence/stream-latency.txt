@@ -1,0 +1,44 @@
+OpenUI stream benchmark (Release)
+https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925
+Commit 9be3509177303eb42f3344f188f972ceb4c49182
+Command  openui-stream spec/fixtures/1.0/library.json --bench
+
+Linux (g++)
+https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925/job/156523636449
+Runner image  ubuntu-26.04  20261214.36.1
+C++ compiler  GNU 15.2.0
+stream: bytes=20480 chunk=1 revision_interval=0 elapsed_ms=0.361502
+stream: bytes=20480 chunk=1 revision_interval=256 elapsed_ms=2.84272
+stream: bytes=20480 chunk=1 revision_interval=1 elapsed_ms=602.274
+latency: statements=200 bytes=7829 chunk=1 pushes=7829 samples=156580 p50_ms=0.250869 p95_ms=0.480978 max_ms=0.674218
+latency: statements=200 bytes=7829 chunk=16 pushes=490 samples=9800 p50_ms=0.254848 p95_ms=0.483378 max_ms=0.544712
+
+Build and test (macos-latest)
+https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925/job/156523636946
+Runner image  macos-26-arm64  20261215.0569.1
+C++ compiler  AppleClang 21.0.0.21000101
+stream: bytes=20480 chunk=1 revision_interval=0 elapsed_ms=0.909541
+stream: bytes=20480 chunk=1 revision_interval=256 elapsed_ms=7.66367
+stream: bytes=20480 chunk=1 revision_interval=1 elapsed_ms=1370.14
+latency: statements=200 bytes=7829 chunk=1 pushes=7829 samples=156580 p50_ms=0.307875 p95_ms=0.825167 max_ms=32.112333
+latency: statements=200 bytes=7829 chunk=16 pushes=490 samples=9800 p50_ms=0.319125 p95_ms=0.861666 max_ms=6.161750
+
+Build and test (windows-latest)
+https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925/job/156523636768
+Runner image  windows-2025-vs2026  20261213.340.1
+C++ compiler  MSVC 19.52.37032.0
+stream: bytes=20480 chunk=1 revision_interval=0 elapsed_ms=0.8224
+stream: bytes=20480 chunk=1 revision_interval=256 elapsed_ms=11.0884
+stream: bytes=20480 chunk=1 revision_interval=1 elapsed_ms=1410.52
+latency: statements=200 bytes=7829 chunk=1 pushes=7829 samples=156580 p50_ms=0.474900 p95_ms=0.889900 max_ms=3.733600
+latency: statements=200 bytes=7829 chunk=16 pushes=490 samples=9800 p50_ms=0.486700 p95_ms=0.894100 max_ms=2.389300
+
+Build and test (windows-2022)
+https://github.com/hemaaanth/openui-unreal/actions/runs/50724356925/job/156523636722
+Runner image  windows-2022  20261213.394.1
+C++ compiler  MSVC 19.44.35230.0
+stream: bytes=20480 chunk=1 revision_interval=0 elapsed_ms=0.7386
+stream: bytes=20480 chunk=1 revision_interval=256 elapsed_ms=6.4492
+stream: bytes=20480 chunk=1 revision_interval=1 elapsed_ms=1381.75
+latency: statements=200 bytes=7829 chunk=1 pushes=7829 samples=156580 p50_ms=0.387800 p95_ms=0.721400 max_ms=1.864500
+latency: statements=200 bytes=7829 chunk=16 pushes=490 samples=9800 p50_ms=0.393100 p95_ms=0.725400 max_ms=1.208800
