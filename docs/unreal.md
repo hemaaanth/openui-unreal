@@ -8,13 +8,14 @@ Input is scripted. The camera and room are built in C++.
 
 | Check | Status |
 | --- | --- |
+| Compile-only source check (16 of 16 C++ files against UE 5.9.0 source headers) | Passed. Not linked, not run |
 | Linux editor build | Pending |
 | Slate automation with Null RHI | Pending |
 | Wall screen rendering and scripted input | Pending |
 | Flat screen rendering and scripted input | Pending |
 | Video capture and GPU path | Pending |
 
-The coordinator ran `scripts/colab/gpu-setup.sh` on a Colab L4 with revision `85d7fee`.
+`scripts/colab/gpu-setup.sh` was run on a Colab L4 with revision `85d7fee`.
 The private EGL probe printed `OPENUI_GPU_PATH nvidia`. The device was an NVIDIA L4 with driver 580.82.07.
 The fallback probe on revision `73e9d4b` printed `OPENUI_GPU_PATH lavapipe`.
 Check the capture log before reporting the renderer. A successful probe alone cannot prove an Unreal capture.
