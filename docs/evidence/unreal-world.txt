@@ -1,4 +1,6 @@
 # World renderer: automation tests and video capture. Same VM and engine as unreal-world-build.log.
+# One driver run did build, test, world, room and flat in this order, right after the build in unreal-world-build.log.
+# The test step took 20 s and its last engine line is stamped 03:39:48 UTC, so the 51 s build ran at about 03:38 UTC.
 # Repo commit 52cefc9. The stream is a recorded file. The input is scripted. No physical gamepad was used.
 # Engine log lines are cut to the markers this project prints, plus the test result lines.
 

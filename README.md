@@ -10,7 +10,7 @@ All three read the same streamed OpenUI Lang text and use the same engine-free C
 
 [![A harbour model in Unreal. Bars, a wind ribbon, an alarm light and a drone are driven by one streamed OpenUI Lang answer](docs/media/world-preview.gif)](docs/media/world.mp4)
 
-This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without the first 7 s) made from [docs/media/world.mp4](docs/media/world.mp4), the full capture (39 s, 30 fps, 1920 × 1080). The stream is a recorded file, the input is scripted, and the drone distance is a simulated value. The wall screen and flat screen captures are [docs/media/room.mp4](docs/media/room.mp4) and [docs/media/flat.mp4](docs/media/flat.mp4).
+This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without about the first 7 s) made from [docs/media/world.mp4](docs/media/world.mp4), the full capture (39 s, 30 fps, 1920 × 1080). The stream is a recorded file, the input is scripted, and the drone distance is a simulated value. The wall screen and flat screen captures are [docs/media/room.mp4](docs/media/room.mp4) and [docs/media/flat.mp4](docs/media/flat.mp4).
 
 ## Status
 
@@ -23,19 +23,19 @@ This preview is a small GIF (9 fps, 640 px wide, 2.2 times faster, without the f
 | Unreal 5.9 world renderer | Linux, UE 5.9.0, at `52cefc9`: build and link pass (28 of 28 actions, four modules). 8 of 8 automation tests pass. World video captured on an NVIDIA L4. Not tested on macOS or Windows | [build log](docs/evidence/unreal-world-build.log), [tests and capture log](docs/evidence/unreal-world.txt), [world.mp4](docs/media/world.mp4), [docs/world.md](docs/world.md) |
 | Unreal 5.9 Slate/UMG screen and 3D room | First built, tested (5 of 5) and captured at `a2e18e0` and `3196f33`. Captured again at `52cefc9` with the same five script markers | [build log](docs/evidence/unreal-build.log), [test summary](docs/evidence/unreal-tests.txt), [capture log](docs/evidence/unreal-capture.txt), [room.mp4](docs/media/room.mp4), [flat.mp4](docs/media/flat.mp4), [docs/unreal.md](docs/unreal.md) |
 
-Every number in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
+Each build, test, conformance, timing and video result in this file has a row in the [claims ledger](docs/claims-ledger.md) with the command that produced it.
 
 ## Why `openui-unreal` for the Renderer (Firestarter) track
 
-The track asks for OpenUI in a place where it does not run yet. Here that place is Unreal Engine 5.9. The answer is drawn as native Slate widgets and also as actors in the level. The table maps the three rubric lines to rows of the [claims ledger](docs/claims-ledger.md).
+The track asks for OpenUI in a new place. Here that place is Unreal Engine 5.9. The answer is drawn as native Slate widgets and also as actors in the level. The table maps the three rubric lines to rows of the [claims ledger](docs/claims-ledger.md).
 
 | Rubric line | What this repository shows | Ledger rows |
 | --- | --- | --- |
-| Spec coverage | The C++20 core implements OpenUI Lang 1.3.0. It passes 71 of 71 unmodified upstream fixtures: 59 Level 1 checks (syntax, streaming, references, evaluation, editing, errors) and 12 Level 2 checks (what a click or typing does). The fixture runner fails when the expected output is wrong | 1, 2, 3 |
+| Spec coverage | The C++20 core implements OpenUI Lang 1.3.0. It passes 71 of 71 unmodified upstream fixtures: 59 Level 1 checks and 12 Level 2 checks, in eight areas (grammar, streaming, entry, evaluation, editing, errors, state, actions). The fixture runner fails when the expected output is wrong | 1, 2, 3 |
 | Streaming quality | The differential oracle cuts 90 inputs at every byte offset. 32,490 comparisons against the official `@openuidev/lang-core@1.3.0`, 0 mismatches. In Unreal, widgets and world actors appear while the bytes arrive. Focus, typed text and scroll position survive later bytes. Both button presses in the world demo happen before the stream ends. The core takes a median of 0.25 ms for one push plus a full snapshot read on a 200-statement answer (95th percentile 0.48 ms, Linux CI runner, no drawing) | 4, 5, 6, 7, 11, U5, W4, W5 |
 | The code | One engine-free core with no Unreal dependency. It builds without exceptions or RTTI, with warnings as errors, on GCC, Clang, AppleClang and two MSVC versions. The Unreal plugin adds `UOpenUIWorldRenderer`, Blueprint-extensible `UOpenUIWorldBinding` objects and `UOpenUIAnchorComponent`. One session drives the Slate panel and the level at the same time. No webview and no JavaScript runtime. MIT license, no Epic source or assets | 8, 9, 10, U6, W1, W2, W3, W7, W8 |
 
-What a webview in a game cannot do, and this renderer does:
+What the world renderer adds to a screen in the level:
 
 - A `BarChart` becomes lit meshes on four piers. A `LineChart` becomes a ribbon in the air. A `Callout` changes real lights in the level. A shadow-casting key light illuminates all of it.
 - A `Metric` is attached to a moving actor through an anchor and travels with it.
@@ -127,7 +127,7 @@ A screen in a 3D room is still a screen. The world renderer maps the nodes of a 
 - A node names an anchor. An anchor is a `UOpenUIAnchorComponent` on any actor. An anchor on a moving actor carries its signs with it.
 - `UOpenUIView::SetToolResult` lets gameplay write a tool result into the session. The answer then changes on screen and in the world.
 
-The demo is a harbour table. The [recorded answer](unreal/OpenUIRoom/Content/World/world.oui) has 17 lines. These are 10 of them. The excerpt leaves out the title, the sector text, the `docks` row and the first three `Beacon` lines. `...` shortens the two chart lines:
+The demo is a harbour table. The [recorded answer](unreal/OpenUIRoom/Content/World/world.oui) has 17 lines. These are 10 of them. The excerpt leaves out the title, the sector text, the `zone` string, the `docks` row and the first three `Beacon` lines. `...` shortens the two chart lines:
 
 ```
 root = Stack([title, sector, docks, cargo, gust, alert, range, dispatch, log], "column", "s")
@@ -177,7 +177,7 @@ Plain limits of the world demo:
 - The bar binding colours a bar as a warning from 80 upward. This is renderer policy (`WarnAt`, editable), not part of the answer.
 - `Beacon`, `Metric`, `Callout` and the `Dispatch` action are defined by the demo's [world library](unreal/OpenUIRoom/Content/World/world-library.json). They are not part of a standard OpenUI component set.
 - The three world tests check bindings, anchors and the feedback loop. They do not check pixels. The video was reviewed by eye from frames.
-- The geometry is made from `/Engine/BasicShapes` meshes and engine lights at run time. The repository has no art assets.
+- The geometry is made at run time from `/Engine/BasicShapes` meshes, the basic shape material, the engine widget material and engine lights. The repository has no art assets.
 
 ## Unreal Engine 5.9: Slate/UMG screen and 3D room
 

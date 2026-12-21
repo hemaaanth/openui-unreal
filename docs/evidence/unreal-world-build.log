@@ -1,5 +1,6 @@
 # Unreal build with the world renderer. Colab L4 VM, Ubuntu 24.04, Epic prebuilt Linux editor 5.9.0 (changelist 61469031).
-# Repo commit 52cefc9. Command: scripts/colab/build.sh. Date: 2026-12-21 03:40 UTC.
+# Repo commit 52cefc9. Command: scripts/colab/build.sh. Date: 2026-12-21, about 03:38 UTC (VM clock).
+# One driver run did build, test, world, room and flat in this order. The build step took 51 s and ended before the test step started.
 # Paths are shortened: $UE_ROOT is the engine folder, $REPO is the repo clone, $HOME is the build user home.
 
 Setting up bundled DotNet SDK
